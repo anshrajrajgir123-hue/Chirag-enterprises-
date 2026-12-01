@@ -4,17 +4,18 @@ const mongoose = require('mongoose');
 const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
-const mongoSanitize = require('express-mongo-sanitize');
 const compression = require('compression');
 const { body, validationResult } = require('express-validator');
 const path = require('node:path');
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = Number(process.env.PORT) || 3000;
+const hostBind = process.env.HOST || '0.0.0.0';
 const publicDir = path.join(__dirname, 'public');
 
 app.set('trust proxy', 1);
 
+// 1. Production HTTPS & canonical www redirect (skip in non-production)
 app.use((req, res, next) => {
   if (process.env.NODE_ENV !== 'production') return next();
 
@@ -30,6 +31,7 @@ app.use((req, res, next) => {
   next();
 });
 
+// 2. Security headers & compression
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -38,6 +40,7 @@ app.use(
 );
 app.use(compression());
 
+// 3. Strict CORS configuration
 const allowedOrigins = (
   process.env.ALLOWED_ORIGINS || 'http://127.0.0.1:3000,http://localhost:3000'
 )
@@ -57,10 +60,43 @@ app.use(
   })
 );
 
+// 4. Body parsers & Express v5-safe NoSQL injection sanitizer
+function sanitizePayloadInPlace(value) {
+  if (Array.isArray(value)) {
+    value.forEach(sanitizePayloadInPlace);
+    return value;
+  }
+
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) {
+      if (key.startsWith('$') || key.includes('.')) {
+        delete value[key];
+      } else {
+        sanitizePayloadInPlace(value[key]);
+      }
+    }
+  }
+
+  return value;
+}
+
 app.use(express.json({ limit: '20kb' }));
 app.use(express.urlencoded({ extended: true, limit: '20kb' }));
-app.use(mongoSanitize());
 
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    sanitizePayloadInPlace(req.body);
+  }
+  if (req.params && typeof req.params === 'object') {
+    sanitizePayloadInPlace(req.params);
+  }
+  if (req.query && typeof req.query === 'object') {
+    sanitizePayloadInPlace(req.query);
+  }
+  next();
+});
+
+// 5. Rate limiter for /api routes
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
@@ -70,6 +106,7 @@ const apiLimiter = rateLimit({
 });
 app.use('/api/', apiLimiter);
 
+// 6. Mongoose schema & MongoDB Atlas connection
 const inquirySchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   company: { type: String, trim: true, maxlength: 120, default: '' },
@@ -90,6 +127,7 @@ if (process.env.MONGO_URI) {
   console.log('MONGO_URI not set yet in .env — running without database save');
 }
 
+// 7. Static files & page routes
 app.use(
   express.static(publicDir, {
     etag: true,
@@ -128,6 +166,7 @@ for (const [route, file] of pages) {
   });
 }
 
+// 8. Health & Inquiry APIs
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     ok: true,
@@ -141,8 +180,12 @@ app.post(
   [
     body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 100 }).escape(),
     body('company').optional({ checkFalsy: true }).trim().isLength({ max: 120 }).escape(),
-    body('phone').optional({ checkFalsy: true }).trim().matches(/^[0-9+\-\s()]{7,20}$/),
-    body('email').optional({ checkFalsy: true }).trim().isEmail().normalizeEmail(),
+    body('phone')
+      .optional({ checkFalsy: true })
+      .trim()
+      .matches(/^[0-9+\-\s()]{7,20}$/)
+      .withMessage('Valid phone number is required'),
+    body('email').optional({ checkFalsy: true }).trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
     body('message').trim().notEmpty().withMessage('Message is required').isLength({ max: 1500 }).escape()
   ],
   async (req, res, next) => {
@@ -180,6 +223,7 @@ app.post(
   }
 );
 
+// 9. 404 fallback & centralized error handler
 app.use((req, res) => {
   res.status(404).sendFile(path.join(publicDir, 'index.html'));
 });
@@ -192,6 +236,6 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(port, '127.0.0.1', () => {
+app.listen(port, hostBind, () => {
   console.log(`Chirag Enterprises server running at http://127.0.0.1:${port}/`);
 });
