@@ -1,0 +1,197 @@
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const helmet = require('helmet');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+const mongoSanitize = require('express-mongo-sanitize');
+const compression = require('compression');
+const { body, validationResult } = require('express-validator');
+const path = require('node:path');
+
+const app = express();
+const port = process.env.PORT || 3000;
+const publicDir = path.join(__dirname, 'public');
+
+app.set('trust proxy', 1);
+
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV !== 'production') return next();
+
+  const host = (req.headers.host || '').split(':')[0];
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const preferredHost = (process.env.PREFERRED_HOST || 'www.chiragenterprises.com')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/.*$/, '');
+
+  if (!isHttps || host !== preferredHost) {
+    return res.redirect(301, `https://${preferredHost}${req.originalUrl}`);
+  }
+  next();
+});
+
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false
+  })
+);
+app.use(compression());
+
+const allowedOrigins = (
+  process.env.ALLOWED_ORIGINS || 'http://127.0.0.1:3000,http://localhost:3000'
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+    methods: ['GET', 'POST']
+  })
+);
+
+app.use(express.json({ limit: '20kb' }));
+app.use(express.urlencoded({ extended: true, limit: '20kb' }));
+app.use(mongoSanitize());
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, error: 'Too many requests. Please try again after 15 minutes.' }
+});
+app.use('/api/', apiLimiter);
+
+const inquirySchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 100 },
+  company: { type: String, trim: true, maxlength: 120, default: '' },
+  phone: { type: String, trim: true, maxlength: 25, default: '' },
+  email: { type: String, trim: true, lowercase: true, index: true, default: '' },
+  message: { type: String, required: true, trim: true, maxlength: 1500 },
+  createdAt: { type: Date, default: Date.now, index: true }
+});
+
+const Inquiry = mongoose.models.Inquiry || mongoose.model('Inquiry', inquirySchema);
+
+if (process.env.MONGO_URI) {
+  mongoose
+    .connect(process.env.MONGO_URI)
+    .then(() => console.log('MongoDB Atlas connected successfully'))
+    .catch((err) => console.error('MongoDB connection error:', err.message));
+} else {
+  console.log('MONGO_URI not set yet in .env — running without database save');
+}
+
+app.use(
+  express.static(publicDir, {
+    etag: true,
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (process.env.NODE_ENV === 'production') {
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+      }
+    }
+  })
+);
+
+const pages = [
+  ['/', 'index.html'],
+  ['/index.html', 'index.html'],
+  ['/about', 'about.html'],
+  ['/about.html', 'about.html'],
+  ['/certifications', 'certifications.html'],
+  ['/certifications.html', 'certifications.html'],
+  ['/contact', 'contact.html'],
+  ['/contact.html', 'contact.html'],
+  ['/coupler-detail', 'coupler-detail.html'],
+  ['/coupler-detail.html', 'coupler-detail.html'],
+  ['/other-products', 'other-products.html'],
+  ['/other-products.html', 'other-products.html'],
+  ['/products', 'products.html'],
+  ['/products.html', 'products.html'],
+  ['/rebar-couplers', 'rebar-couplers.html'],
+  ['/rebar-couplers.html', 'rebar-couplers.html']
+];
+
+for (const [route, file] of pages) {
+  app.get(route, (req, res) => {
+    res.sendFile(path.join(publicDir, file));
+  });
+}
+
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    ok: true,
+    status: 'healthy',
+    dbConnected: mongoose.connection.readyState === 1
+  });
+});
+
+app.post(
+  '/api/inquiry',
+  [
+    body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 100 }).escape(),
+    body('company').optional({ checkFalsy: true }).trim().isLength({ max: 120 }).escape(),
+    body('phone').optional({ checkFalsy: true }).trim().matches(/^[0-9+\-\s()]{7,20}$/),
+    body('email').optional({ checkFalsy: true }).trim().isEmail().normalizeEmail(),
+    body('message').trim().notEmpty().withMessage('Message is required').isLength({ max: 1500 }).escape()
+  ],
+  async (req, res, next) => {
+    try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ ok: false, errors: errors.array() });
+      }
+
+      const payload = {
+        name: req.body.name,
+        company: req.body.company || '',
+        phone: req.body.phone || '',
+        email: req.body.email || '',
+        message: req.body.message
+      };
+
+      if (mongoose.connection.readyState === 1) {
+        const saved = await Inquiry.create(payload);
+        return res.status(201).json({
+          ok: true,
+          id: saved._id,
+          message: 'Inquiry saved to database successfully.'
+        });
+      }
+
+      console.log('Inquiry received (DB not connected):', payload);
+      return res.status(201).json({
+        ok: true,
+        message: 'Inquiry received successfully.'
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(publicDir, 'index.html'));
+});
+
+app.use((err, req, res, next) => {
+  console.error(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} ->`, err.message);
+  res.status(err.status || 500).json({
+    ok: false,
+    error: process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message
+  });
+});
+
+app.listen(port, '127.0.0.1', () => {
+  console.log(`Chirag Enterprises server running at http://127.0.0.1:${port}/`);
+});
