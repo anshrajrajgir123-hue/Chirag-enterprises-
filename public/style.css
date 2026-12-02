@@ -355,3 +355,41 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
     height: 150vh !important;
   }
 }
+/* Force-collapse mobile sub-dropdowns on ALL pages until tapped */
+@media (max-width: 940px) {
+  header .nav.open li.has-drop > .nav-drop,
+  .nav.open li.has-drop:hover > .nav-drop,
+  .nav.open li.has-drop:focus-within > .nav-drop {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  header .nav.open li.has-drop.open > .nav-drop {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    position: static !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-left: 2px solid var(--acc) !important;
+    border-radius: 0 8px 8px 0 !important;
+    background: var(--bg2) !important;
+    margin: 4px 0 8px 10px !important;
+    padding: 6px 8px !important;
+  }
+
+  /* Test Report & Docs Table Mobile Fit */
+  table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}

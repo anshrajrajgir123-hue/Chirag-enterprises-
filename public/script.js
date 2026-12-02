@@ -516,6 +516,11 @@ if(!rm&&matchMedia("(hover:hover)").matches){$$(".card:not(.pc),.ind").forEach(f
 
 /* Mobile Hamburger Menu (#mb) & Dropdowns */
 var mb=$("#mb"),nav=$("#nav");
+window.addEventListener("pageshow",function(){
+ if(nav)nav.classList.remove("open");
+ $$("#nav li.has-drop").forEach(function(li){li.classList.remove("open")});
+ if(mb){mb.setAttribute("aria-expanded","false");mb.textContent="\u2630";}
+});
 if(mb&&nav){
  mb.addEventListener("click",function(e){
   e.preventDefault();
