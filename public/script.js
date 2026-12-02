@@ -22,7 +22,6 @@ function init3D(){
  var camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,0.1,100);
  camera.position.set(0,0,12.8);
 
- // High-contrast photographic studio environment (lightweight 512x256)
  function makeEnvMap(){
   var c=document.createElement("canvas");c.width=512;c.height=256;
   var g=c.getContext("2d");
@@ -48,13 +47,11 @@ function init3D(){
  }
  scene.environment=makeEnvMap();
 
- // Low ambient so metallic contrast stays rich and photographic
  scene.add(new THREE.AmbientLight(0xf2f4f7,0.28));
  var keyL=new THREE.DirectionalLight(0xfffdf8,1.95);keyL.position.set(5,8,7);scene.add(keyL);
  var fillL=new THREE.DirectionalLight(0xdce2ea,0.75);fillL.position.set(-6,2,5);scene.add(fillL);
  var rimL=new THREE.DirectionalLight(0xffffff,1.1);rimL.position.set(-3,-6,-6);scene.add(rimL);
 
- // Lightweight procedural steel patina (512x512 for fast startup)
  function makeBrushedMaps(){
   var w=512,h=512;
   var col=document.createElement("canvas");col.width=w;col.height=h;
@@ -69,7 +66,6 @@ function init3D(){
   var bg=bump.getContext("2d");
   bg.fillStyle="#808080";bg.fillRect(0,0,w,h);
 
-  // 1. Organic mottled steel patina blotches
   for(var i=0;i<180;i++){
    var x=Math.random()*w,y=Math.random()*h,rad=10+Math.random()*36;
    var dark=Math.random()>0.45;
@@ -90,7 +86,6 @@ function init3D(){
    bg.fillStyle=bGrad;bg.fillRect(x-rad,y-rad,rad*2,rad*2);
   }
 
-  // 2. Fine industrial micro-pitting & grain speckles
   for(var s=0;s<1200;s++){
    var sx=Math.random()*w,sy2=Math.random()*h,sz=0.8+Math.random()*1.4;
    var sa=0.06+Math.random()*0.14;
@@ -101,7 +96,6 @@ function init3D(){
    bg.fillRect(sx,sy2,sz,sz);
   }
 
-  // 3. Subtle manufacturing seam & faint organic surface scuffs
   cg.fillStyle="rgba(85,88,94,0.14)";cg.fillRect(w*0.5,0,2,h);
   bg.fillStyle="rgba(165,165,165,0.22)";bg.fillRect(w*0.5,0,2,h);
   for(var k=0;k<20;k++){
@@ -137,12 +131,10 @@ function init3D(){
   color:0xdce0e6,metalness:0.92,roughness:0.22,envMapIntensity:1.25
  });
 
- // ---- BUILD REALISTIC INDUSTRIAL STEEL COUPLER (MATCHES REFERENCE PROPORTIONS) ----
  var coupler=new THREE.Group();
  var couplerSpin=new THREE.Group();
  coupler.add(couplerSpin);
 
- // Wider bore (r=0.47) & thinner wall (r=0.62) matching the reference photo
  var pts=[
   new THREE.Vector2(0.47,-0.92),
   new THREE.Vector2(0.47,-0.92),
@@ -164,11 +156,8 @@ function init3D(){
  ];
  var couplerGeo=new THREE.LatheGeometry(pts,72);
  couplerSpin.add(new THREE.Mesh(couplerGeo,couplerMat));
-
- // Deep interior bore core for natural depth & shadow
  couplerSpin.add(new THREE.Mesh(new THREE.CylinderGeometry(0.468,0.468,1.84,40,1,true),boreShadowMat));
 
- // Sharp metallic internal V-threads (InstancedMesh: 1 draw call instead of 18)
  var inThreadGeo=new THREE.TorusGeometry(0.472,0.022,8,36);
  var inThreads=new THREE.InstancedMesh(inThreadGeo,innerThreadMat,18);
  var dummy=new THREE.Object3D(),idx=0;
@@ -184,7 +173,6 @@ function init3D(){
 
  scene.add(coupler);
 
- // ---- BUILD 2 DETAILED TMT REBAR RODS (InstancedMesh for 10x faster GPU rendering) ----
  function buildRod(isRight){
   var g=new THREE.Group();
   var dir=isRight?1:-1;
@@ -208,7 +196,6 @@ function init3D(){
   ribs.instanceMatrix.needsUpdate=true;
   g.add(ribs);
 
-  // Silver CNC-machined parallel threads (snug fit inside r=0.47 coupler bore)
   var thrGroup=new THREE.Group();
   var thrCore=new THREE.Mesh(new THREE.CylinderGeometry(0.452,0.452,0.96,28),extThreadMat);
   thrCore.position.y=dir*0.48;
@@ -269,7 +256,6 @@ function init3D(){
   },
   render:function(){
    if(!dirty)return;
-   // Silky-smooth 60fps scroll damping; stops rendering when idle (0% idle CPU/GPU)
    var ds=scrollY-sy,dx=tmx-mx,dy=tmy-my;
    sy+=ds*(rm?1:0.14);
    mx+=dx*0.09;my+=dy*0.09;
@@ -277,15 +263,17 @@ function init3D(){
     sy=scrollY;mx=tmx;my=tmy;dirty=false;
    }
 
-   var y=sy,H=innerHeight,W=innerWidth,m=W<940;
+   var y=sy,H=innerHeight,W=innerWidth,m=W<940,xs=W<560;
    var ar=art.getBoundingClientRect();
-   // Pure document-space coordinates (no sticky-clamping jump!)
    var asmTopDoc=asm.offsetTop,asmH=asm.offsetHeight,pinH=H-72;
    var apTop=asmTopDoc-y;
    var apBottom=asmTopDoc+asmH-y;
    var pinned=apTop<=72;
    var pastAsm=apBottom<H;
-   var asmScale=m?0.85:1.22;
+   var asmScale=xs?0.68:(m?0.85:1.22);
+   var heroSc=xs?0.66:(m?0.85:1.18);
+   var midSc1=xs?0.64:(m?0.82:1.06);
+   var midSc2=xs?0.68:(m?0.88:1.14);
    var asmCenterPy=72+pinH*0.5;
 
    if(!pinned){
@@ -293,18 +281,15 @@ function init3D(){
     coupler.visible=true;
     var A=Math.max(120,asmTopDoc-72);
     var heroX=ar.left+ar.width/2,heroY=ar.top+ar.height/2+(scrollY-y);
-    // Exact continuous keyframes; k[3] matches #assembly p=0 pose to the decimal
-    // Hero starts on right side (#art), then glides to center (W*0.5) with 3D flip-flop tumbling
     var k=[
-     {s:0,px:heroX,py:heroY,sc:m?0.85:1.18,rx:0.28,ry:0,rz:0},
-     {s:Math.max(40,about.offsetTop-H*0.55),px:W*0.5,py:H*0.5,sc:m?0.82:1.06,rx:Math.PI*0.65,ry:2.2,rz:0.55},
-     {s:Math.max(80,prods.offsetTop-H*0.45),px:W*0.5,py:H*0.5,sc:m?0.88:1.14,rx:Math.PI*1.55,ry:4.6,rz:-0.65},
+     {s:0,px:heroX,py:heroY,sc:heroSc,rx:0.28,ry:0,rz:0},
+     {s:Math.max(40,about.offsetTop-H*0.55),px:W*0.5,py:H*0.5,sc:midSc1,rx:Math.PI*0.65,ry:2.2,rz:0.55},
+     {s:Math.max(80,prods.offsetTop-H*0.45),px:W*0.5,py:H*0.5,sc:midSc2,rx:Math.PI*1.55,ry:4.6,rz:-0.65},
      {s:A,px:W*0.5,py:asmCenterPy,sc:asmScale,rx:0.20+Math.PI*2,ry:Math.PI*2-0.32,rz:-Math.PI/2}
     ],i=0;
     while(i<2&&y>k[i+1].s)i++;
     var a=k[i],b=k[i+1],t=ease(seg(y,a.s,b.s));
     var wpos=screenToWorld(lerp(a.px,b.px,t),lerp(a.py,b.py,t));
-    // Completely still unless hovered with arrow or scrolled
     var hoverFade=1-seg(y,0,220);
     coupler.position.set(wpos.x,wpos.y,0);
     coupler.scale.setScalar(lerp(a.sc,b.sc,t));
@@ -314,25 +299,21 @@ function init3D(){
      lerp(a.rz,b.rz,t)
     );
     couplerSpin.rotation.y=0;
-    // Lower opacity behind text sections (About/Products), full opacity in Hero & Assembly
-    var textFade=seg(y,80,about.offsetTop-H*0.5)*(1-seg(y,A-H*0.45,A));
+    var textFade=xs?0:seg(y,80,about.offsetTop-H*0.5)*(1-seg(y,A-H*0.45,A));
     canvas.style.opacity=lerp(1,0.38,textFade).toFixed(3);
    }else if(!pastAsm){
     canvas.style.opacity="1";
-    // #assembly: Complete Joint + De-joint mechanical cycle while pinned
     assemblyGroup.visible=true;
     coupler.visible=true;
     var p=c01((72-apTop)/(asmH-pinH));
 
-    // Joint phase: both rods enter -> threads form -> BOTH rods joint together into centered coupler
-    var enter=ease(seg(p,0.00,0.16));    // Both rods glide in from sides
-    var thr=ease(seg(p,0.14,0.28));      // Machined silver threads form on both rod ends
-    var joint=ease(seg(p,0.28,0.54));    // BOTH left & right rods screw into coupler simultaneously
-    var pan=ease(seg(p,0.54,0.64));      // Brief locked inspection pan
+    var enter=ease(seg(p,0.00,0.16));
+    var thr=ease(seg(p,0.14,0.28));
+    var joint=ease(seg(p,0.28,0.54));
+    var pan=ease(seg(p,0.54,0.64));
 
-    // De-joint phase: BOTH rods unscrew together -> retract off-screen
-    var dejoint=ease(seg(p,0.66,0.86));  // BOTH rods unscrew simultaneously out of coupler
-    var exitRods=ease(seg(p,0.84,1.00)); // Both rods retract smoothly off-screen
+    var dejoint=ease(seg(p,0.66,0.86));
+    var exitRods=ease(seg(p,0.84,1.00));
 
     var centerPos=screenToWorld(W*0.5,asmCenterPy);
 
@@ -344,7 +325,6 @@ function init3D(){
     assemblyGroup.scale.setScalar(asmScale);
     assemblyGroup.rotation.set(hRx,hRy,hRz);
 
-    // 1. Both horizontal rods move symmetrically together (enter -> snug lock -> de-joint -> exit)
     var rodGap=lerp(9.5,1.55,enter);
     rodGap=lerp(rodGap,0.005,joint);
     rodGap=lerp(rodGap,1.55,dejoint);
@@ -352,29 +332,26 @@ function init3D(){
     leftRod.group.position.y=-rodGap;
     rightRod.group.position.y=rodGap;
 
-    // 2. Cold-forged parallel threads reveal
     var thrVis=thr*(1-exitRods);
     leftRod.threads.visible=thrVis>0.01;
     rightRod.threads.visible=thrVis>0.01;
     leftRod.threads.scale.set(1,Math.max(0.001,thrVis),1);
     rightRod.threads.scale.set(1,Math.max(0.001,thrVis),1);
 
-    // 3. Coupler stays centered while spinning to joint and reverse-spinning to de-joint both rods together
     coupler.position.set(centerPos.x,centerPos.y,0);
     coupler.scale.setScalar(asmScale);
     coupler.rotation.set(hRx,hRy,hRz);
     couplerSpin.rotation.y=(joint-dejoint)*Math.PI*3;
    }else{
-    // Post-assembly: Rods are already retracted off-screen, coupler cleanly flip-flops down center to .band
     assemblyGroup.visible=false;
     var asmEnd=asmTopDoc+asmH-H;
     var bandStop=Math.max(asmEnd+140,band.offsetTop-H*0.35);
     var k2=[
      {s:asmEnd,px:W*0.5,py:asmCenterPy,sc:asmScale,rx:0.20,ry:-0.32,rz:-Math.PI/2},
-     {s:Math.max(asmEnd+40,qual.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:m?0.80:1.02,rx:Math.PI*1.15,ry:2.4,rz:-0.55},
-     {s:Math.max(asmEnd+80,certs.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:m?0.86:1.10,rx:Math.PI*2.25,ry:4.2,rz:0.55},
-     {s:Math.max(asmEnd+120,apps.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:m?0.80:1.02,rx:Math.PI*3.15,ry:5.6,rz:-0.35},
-     {s:bandStop,px:W*0.5,py:H*0.5,sc:m?0.86:1.14,rx:0.22+Math.PI*4,ry:Math.PI*2,rz:0}
+     {s:Math.max(asmEnd+40,qual.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.62:(m?0.80:1.02),rx:Math.PI*1.15,ry:2.4,rz:-0.55},
+     {s:Math.max(asmEnd+80,certs.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.66:(m?0.86:1.10),rx:Math.PI*2.25,ry:4.2,rz:0.55},
+     {s:Math.max(asmEnd+120,apps.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.62:(m?0.80:1.02),rx:Math.PI*3.15,ry:5.6,rz:-0.35},
+     {s:bandStop,px:W*0.5,py:H*0.5,sc:xs?0.66:(m?0.86:1.14),rx:0.22+Math.PI*4,ry:Math.PI*2,rz:0}
     ],j=0;
     while(j<3&&y>k2[j+1].s)j++;
     var a2=k2[j],b2=k2[j+1],t2=ease(seg(y,a2.s,b2.s));
@@ -384,7 +361,6 @@ function init3D(){
     coupler.scale.setScalar(lerp(a2.sc,b2.sc,t2));
     coupler.rotation.set(lerp(a2.rx,b2.rx,t2),lerp(a2.ry,b2.ry,t2),lerp(a2.rz,b2.rz,t2));
     couplerSpin.rotation.y=0;
-    // Smoothly dim behind text sections and fade out cleanly at "Looking for Reliable..."
     var op=lerp(1,0.34,seg(y,asmEnd,asmEnd+H*0.4))*(1-seg(y,bandStop-H*0.2,bandStop+H*0.25));
     canvas.style.opacity=c01(op).toFixed(3);
    }
@@ -414,7 +390,7 @@ function frame(){
 }
 addEventListener("scroll",frame,{passive:true});addEventListener("resize",frame);frame();
 
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.02});
 $$(".rv,footer").forEach(function(el,i){el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
 
 function count(el){var n=+el.dataset.n,s=el.dataset.s,c=el.dataset.c,t0=null;
@@ -431,7 +407,6 @@ $$("#tabs button").forEach(function(b){b.addEventListener("click",function(){
   c.classList.toggle("hide",!show);c.classList.remove("in");
   if(show){c.classList.add("rv");c.style.transitionDelay="0ms";void c.offsetWidth;c.style.animationDelay=i*70+"ms";c.classList.add("in")}})})});
 
-/* Sliding indicator for #nav ul (clean underline) and #tabs (pill) */
 function initPill(containerSel,itemSel,activeSel,pillClass){
  var wrap=$(containerSel);if(!wrap)return function(){};
  var pill=document.createElement("span");pill.className=pillClass;wrap.appendChild(pill);
@@ -460,7 +435,6 @@ function initPill(containerSel,itemSel,activeSel,pillClass){
 initPill("#nav ul","> li > a","> li > a.on","nav-pill");
 var moveTabPill=initPill("#tabs","button","button[aria-selected=true]","tab-pill");
 
-/* Video-reference vertical rolling strip */
 var rolls=$$(".roll-slot div");
 if(rolls.length&&!rm){
  var rStep=0;
@@ -472,7 +446,6 @@ if(rolls.length&&!rm){
  },2600);
 }
 
-/* Video-reference scroll-lit text */
 var lits=$$(".lit-copy");
 if(lits.length){
  var lo=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("lit",e.isIntersecting)})},{rootMargin:"-25% 0px -25% 0px",threshold:.2});
@@ -481,8 +454,8 @@ if(lits.length){
 
 if(!rm&&matchMedia("(hover:hover)").matches){$$(".card:not(.pc),.ind").forEach(function(c){c.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+x*5+"deg) rotateX("+(-y*5)+"deg) translateY(-5px)"});c.addEventListener("mouseleave",function(){c.style.transform=""})})}
 
-var mb=$("#mb"),nav=$("#nav");mb.addEventListener("click",function(){var o=nav.classList.toggle("open");mb.setAttribute("aria-expanded",o)});
-$$("#nav a").forEach(function(a){a.addEventListener("click",function(){nav.classList.remove("open")})});
+var mb=$("#mb"),nav=$("#nav");if(mb&&nav){mb.addEventListener("click",function(){var o=nav.classList.toggle("open");mb.setAttribute("aria-expanded",o)});}
+$$("#nav a").forEach(function(a){a.addEventListener("click",function(){nav&&nav.classList.remove("open")})});
 
 var links=$$("#nav ul a"),so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-40% 0px -55% 0px"});
 $$("main section[id]").forEach(function(s){so.observe(s)});
@@ -500,26 +473,25 @@ if(form){
   });
  });
  form.addEventListener("submit",function(e){e.preventDefault();var f=e.target,ok=f.n.value.trim()&&/\S+@\S+\.\S+/.test(f.e.value),m=$("#ok");
-  m.style.color=ok?"#1a8a4a":"#c0361a";m.textContent=ok?"Form checked. Backend not connected yet.":"Enter your name and a valid email."});
+  if(m){m.style.color=ok?"#1a8a4a":"#c0361a";m.textContent=ok?"Form checked. Backend not connected yet.":"Enter your name and a valid email."}});
 }
 
-/* Project Inquiry & Quotation Modal: auto-opens ONCE at start (5s), and anytime on "Get a Quote" tap */
+/* Project Inquiry & Quotation Modal */
 (function(){
  var onContact=location.pathname.indexOf("contact")!==-1;
  var bg=document.createElement("div");bg.className="qmodal-bg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");
- bg.innerHTML='<div class="qmodal"><button class="qmodal-x" type="button" aria-label="Close">✕</button><form id="qf" novalidate><h3 class="full" style="font-size:20px;margin-bottom:2px">Project Inquiry &amp; Quotation Form</h3><label>Name *<input name="n" required autocomplete="name" placeholder="Enter your full name"></label><label>Company Name *<input name="c" autocomplete="organization" placeholder="Contractor or engineering firm"></label><label>Email Address *<input type="email" name="e" required autocomplete="email" placeholder="name@company.com"></label><label>Phone Number *<input type="tel" name="p" autocomplete="tel" placeholder="+91 phone number"></label><label class="full">Product Interest *<select name="t"><option>P-Bar Coupler — Parallel Thread (16-40 mm)</option><option>T-Bar Coupler — Taper Thread</option><option>R-B Coupler — Parallel Thread</option></select></label><label class="full">Project Requirements *<textarea name="r" rows="4" placeholder="Share bar diameters, estimated splice quantities and project location."></textarea></label><div class="full"><button class="btn p" type="submit">Submit Inquiry</button> <span id="qok" role="status" style="margin-left:10px;font-weight:700;font-size:13.5px"></span></div></form></div>';
+ bg.innerHTML='<div class="qmodal"><button class="qmodal-x" type="button" aria-label="Close">✕</button><form id="qf" novalidate><h3 class="full" style="font-size:18px;margin-bottom:2px">Project Inquiry &amp; Quotation Form</h3><label>Name *<input name="n" required autocomplete="name" placeholder="Enter your full name"></label><label>Company Name *<input name="c" autocomplete="organization" placeholder="Contractor or engineering firm"></label><label>Email Address *<input type="email" name="e" required autocomplete="email" placeholder="name@company.com"></label><label>Phone Number *<input type="tel" name="p" autocomplete="tel" placeholder="+91 phone number"></label><label class="full">Product Interest *<select name="t"><option>P-Bar Coupler — Parallel Thread (16-40 mm)</option><option>T-Bar Coupler — Taper Thread</option><option>R-B Coupler — Parallel Thread</option></select></label><label class="full">Project Requirements *<textarea name="r" rows="2" placeholder="Share bar diameters, estimated splice quantities and project location."></textarea></label><div class="full"><button class="btn p" type="submit">Submit Inquiry</button> <span id="qok" role="status" style="margin-left:8px;font-weight:700;font-size:13px"></span></div></form></div>';
  document.body.appendChild(bg);
 
  function openModal(){
   bg.classList.add("open");
   var inp=bg.querySelector('input[name="n"]');
-  if(inp)setTimeout(function(){inp.focus()},250);
+  if(inp)setTimeout(function(){inp.focus({preventScroll:true})},250);
  }
  function closeModal(){
   bg.classList.remove("open");
  }
 
- // Auto-open once per visit/session 5 seconds after opening the site (not on contact.html)
  var quoteShown=false;
  try{quoteShown=!!sessionStorage.getItem("ce_quote_shown");}catch(e){}
  if(!onContact&&!quoteShown){
@@ -532,7 +504,6 @@ if(form){
   },5000);
  }
 
- // Clicking "Get a Quote" / "Request Project Quote" opens this exact form modal directly
  $$('a[href$="#f"]').forEach(function(a){
   a.addEventListener("click",function(e){
    e.preventDefault();
@@ -548,13 +519,15 @@ if(form){
  bg.querySelector("#qf").addEventListener("submit",function(e){
   e.preventDefault();
   var f=e.target,ok=f.n.value.trim()&&/\S+@\S+\.\S+/.test(f.e.value),m=$("#qok");
-  m.style.color=ok?"#1a8a4a":"#B91C1C";
-  m.textContent=ok?"Thank you! Your inquiry is noted.":"Enter your name and a valid email.";
-  if(ok){sessionStorage.setItem("ce_quote_shown","1");setTimeout(closeModal,1400);}
+  if(m){
+   m.style.color=ok?"#1a8a4a":"#B91C1C";
+   m.textContent=ok?"Thank you! Your inquiry is noted.":"Enter your name and a valid email.";
+  }
+  if(ok){try{sessionStorage.setItem("ce_quote_shown","1");}catch(e){}setTimeout(closeModal,1400);}
  });
 })();
 
-/* Context-aware WhatsApp pre-filled messages based on page/section/product */
+/* Context-aware WhatsApp pre-filled messages */
 (function(){
  function getWaMsg(a){
   var page=document.title.split("|")[0].trim()||"Chirag Enterprises";
@@ -581,7 +554,7 @@ if(form){
  });
 })();
 
-/* Lightbox / Document Viewer Modal with Back button for Certificate PDFs & Test Report Images */
+/* Lightbox / Document Viewer Modal with Back button */
 (function(){
  var links=$$('a[href*="files/"]').filter(function(a){
   return !a.hasAttribute("download")&&/\.(jpg|jpeg|png|webp|pdf)(\?.*)?$/i.test(a.getAttribute("href")||"");
