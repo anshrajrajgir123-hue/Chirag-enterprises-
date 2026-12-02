@@ -25,9 +25,12 @@ function populateProductSelects(){
   var lbl=sel.closest("label");
   var match=(lbl&&/product interest/i.test(lbl.textContent))||[].some.call(sel.options,function(o){return /p-bar coupler/i.test(o.textContent)});
   if(!match)return;
-  var seen=[].map.call(sel.options,function(o){return o.value||o.textContent});
+  var existingTexts=[].map.call(sel.options,function(o){return (o.textContent||"").trim()});
   ALL_PRODUCT_OPTIONS.forEach(function(item){
-   if(seen.indexOf(item)===-1){
+   var exists=existingTexts.some(function(t){
+    return t===item||t.indexOf(item.split(" \u2014 ")[0])===0;
+   });
+   if(!exists){
     var opt=document.createElement("option");
     opt.value=item;
     opt.textContent=item;
@@ -38,7 +41,7 @@ function populateProductSelects(){
 }
 populateProductSelects();
 
-/* ---------- HIDE 3D COUPLER NEAR BOTTOM / FOOTER ---------- */
+/* ---------- HIDE 3D COUPLER NEAR CONTACT / FOOTER ---------- */
 var sceneEl=$("#scene3d"),sceneHidden=false;
 function updateSceneHideState(){
  if(!sceneEl)return;
@@ -46,7 +49,7 @@ function updateSceneHideState(){
  var hide=false;
  if(stopEl){
   var r=stopEl.getBoundingClientRect();
-  if(r.top<=innerHeight*0.75)hide=true;
+  if(r.top<=innerHeight*0.85)hide=true;
  }
  sceneHidden=hide;
  sceneEl.classList.toggle("is-hidden",hide);
@@ -300,7 +303,6 @@ function init3D(){
   },
   render:function(){
    if(sceneHidden)return;
-   if(!dirty)return;
    var ds=scrollY-sy,dx=tmx-mx,dy=tmy-my;
    sy+=ds*(rm?1:0.14);
    mx+=dx*0.09;my+=dy*0.09;
@@ -315,17 +317,19 @@ function init3D(){
    var apBottom=asmTopDoc+asmH-y;
    var pinned=apTop<=72;
    var pastAsm=apBottom<H;
-   var asmScale=xs?0.68:(m?0.85:1.22);
-   var heroSc=xs?0.66:(m?0.85:1.18);
-   var midSc1=xs?0.64:(m?0.82:1.06);
-   var midSc2=xs?0.68:(m?0.88:1.14);
+   var asmScale=xs?0.88:(m?0.96:1.22);
+   var heroSc=xs?0.92:(m?0.96:1.18);
+   var midSc1=xs?0.84:(m?0.88:1.06);
+   var midSc2=xs?0.88:(m?0.94:1.14);
    var asmCenterPy=72+pinH*0.5;
 
    if(!pinned){
     assemblyGroup.visible=false;
     coupler.visible=true;
     var A=Math.max(120,asmTopDoc-72);
-    var heroX=ar.left+ar.width/2,heroY=ar.top+ar.height/2+(scrollY-y);
+    var rawHeroY=ar.top+ar.height/2+(scrollY-y);
+    var heroX=xs?W*0.5:(ar.left+ar.width/2);
+    var heroY=xs?Math.min(H*0.76,Math.max(H*0.62,rawHeroY)):rawHeroY;
     var k=[
      {s:0,px:heroX,py:heroY,sc:heroSc,rx:0.28,ry:0,rz:0},
      {s:Math.max(40,about.offsetTop-H*0.55),px:W*0.5,py:H*0.5,sc:midSc1,rx:Math.PI*0.65,ry:2.2,rz:0.55},
@@ -393,10 +397,10 @@ function init3D(){
     var bandStop=Math.max(asmEnd+140,band.offsetTop-H*0.35);
     var k2=[
      {s:asmEnd,px:W*0.5,py:asmCenterPy,sc:asmScale,rx:0.20,ry:-0.32,rz:-Math.PI/2},
-     {s:Math.max(asmEnd+40,qual.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.62:(m?0.80:1.02),rx:Math.PI*1.15,ry:2.4,rz:-0.55},
-     {s:Math.max(asmEnd+80,certs.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.66:(m?0.86:1.10),rx:Math.PI*2.25,ry:4.2,rz:0.55},
-     {s:Math.max(asmEnd+120,apps.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.62:(m?0.80:1.02),rx:Math.PI*3.15,ry:5.6,rz:-0.35},
-     {s:bandStop,px:W*0.5,py:H*0.5,sc:xs?0.66:(m?0.86:1.14),rx:0.22+Math.PI*4,ry:Math.PI*2,rz:0}
+     {s:Math.max(asmEnd+40,qual.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.82:(m?0.86:1.02),rx:Math.PI*1.15,ry:2.4,rz:-0.55},
+     {s:Math.max(asmEnd+80,certs.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.86:(m?0.88:1.10),rx:Math.PI*2.25,ry:4.2,rz:0.55},
+     {s:Math.max(asmEnd+120,apps.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.82:(m?0.86:1.02),rx:Math.PI*3.15,ry:5.6,rz:-0.35},
+     {s:bandStop,px:W*0.5,py:H*0.5,sc:xs?0.86:(m?0.88:1.14),rx:0.22+Math.PI*4,ry:Math.PI*2,rz:0}
     ],j=0;
     while(j<3&&y>k2[j+1].s)j++;
     var a2=k2[j],b2=k2[j+1],t2=ease(seg(y,a2.s,b2.s));
@@ -558,11 +562,12 @@ if(form){
 (function(){
  var onContact=location.pathname.indexOf("contact")!==-1;
  var bg=document.createElement("div");bg.className="qmodal-bg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");
- bg.innerHTML='<div class="qmodal"><button class="qmodal-x" type="button" aria-label="Close">✕</button><form id="qf" novalidate><h3 class="full" style="font-size:18px;margin-bottom:2px">Project Inquiry &amp; Quotation Form</h3><label>Name *<input name="n" required autocomplete="name" placeholder="Enter your full name"></label><label>Company Name *<input name="c" autocomplete="organization" placeholder="Contractor or engineering firm"></label><label>Email Address *<input type="email" name="e" required autocomplete="email" placeholder="name@company.com"></label><label>Phone Number *<input type="tel" name="p" autocomplete="tel" placeholder="+91 phone number"></label><label class="full">Product Interest *<select name="t"><option>P-Bar Coupler — Parallel Thread (16-40 mm)</option><option>T-Bar Coupler — Taper Thread</option><option>R-B Coupler — Parallel Thread</option></select></label><label class="full">Project Requirements *<textarea name="r" rows="2" placeholder="Share bar diameters, estimated splice quantities and project location."></textarea></label><div class="full"><button class="btn p" type="submit">Submit Inquiry</button> <span id="qok" role="status" style="margin-left:8px;font-weight:700;font-size:13px"></span></div></form></div>';
+ bg.innerHTML='<div class="qmodal"><button class="qmodal-x" type="button" aria-label="Close">\u2715</button><form id="qf" novalidate><h3 class="full" style="font-size:18px;margin-bottom:2px">Project Inquiry &amp; Quotation Form</h3><label>Name *<input name="n" required autocomplete="name" placeholder="Enter your full name"></label><label>Company Name *<input name="c" autocomplete="organization" placeholder="Contractor or engineering firm"></label><label>Email Address *<input type="email" name="e" required autocomplete="email" placeholder="name@company.com"></label><label>Phone Number *<input type="tel" name="p" autocomplete="tel" placeholder="+91 phone number"></label><label class="full">Product Interest *<select name="t"><option>P-Bar Coupler \u2014 Parallel Thread (16-40 mm)</option><option>T-Bar Coupler \u2014 Taper Thread (16-40 mm)</option><option>R-B Coupler \u2014 Parallel Thread (16-40 mm)</option></select></label><label class="full">Project Requirements *<textarea name="r" rows="2" placeholder="Share bar diameters, estimated splice quantities and project location."></textarea></label><div class="full"><button class="btn p" type="submit">Submit Inquiry</button> <span id="qok" role="status" style="margin-left:8px;font-weight:700;font-size:13px"></span></div></form></div>';
  document.body.appendChild(bg);
  populateProductSelects();
 
  function openModal(){
+  populateProductSelects();
   bg.classList.add("open");
   var inp=bg.querySelector('input[name="n"]');
   if(inp)setTimeout(function(){inp.focus({preventScroll:true})},250);
@@ -641,7 +646,7 @@ if(form){
  if(!links.length)return;
 
  var bg=document.createElement("div");bg.className="docv-bg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");
- bg.innerHTML='<div class="docv-bar"><button class="docv-back" type="button">← Back</button><span class="docv-title">Document Preview</span><a class="docv-dl" href="#" download>Download</a><button class="docv-x" type="button" aria-label="Close">✕</button></div><div class="docv-body"></div>';
+ bg.innerHTML='<div class="docv-bar"><button class="docv-back" type="button">\u2190 Back</button><span class="docv-title">Document Preview</span><a class="docv-dl" href="#" download>Download</a><button class="docv-x" type="button" aria-label="Close">\u2715</button></div><div class="docv-body"></div>';
  document.body.appendChild(bg);
 
  var body=bg.querySelector(".docv-body"),titleEl=bg.querySelector(".docv-title"),dlEl=bg.querySelector(".docv-dl");
@@ -652,7 +657,7 @@ if(form){
    e.preventDefault();
    var href=a.href,isPdf=/\.pdf(\?.*)?$/i.test(href);
    var card=a.closest(".card"),h=card&&card.querySelector("h3"),img=a.querySelector("img");
-   var title=(h&&h.textContent.trim())||(img&&img.alt)||a.textContent.replace(/[→←]/g,"").trim()||"Document Preview";
+   var title=(h&&h.textContent.trim())||(img&&img.alt)||a.textContent.replace(/[\u2192\u2190]/g,"").trim()||"Document Preview";
    titleEl.textContent=title;
    dlEl.href=href;
    body.innerHTML=isPdf?'<iframe src="'+href+'" title="'+title+'"></iframe>':'<img src="'+href+'" alt="'+title+'">';
