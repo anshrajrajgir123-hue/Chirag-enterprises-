@@ -327,3 +327,22 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
 .dn{position:absolute;right:32px;bottom:28px;font:600 12.5px var(--mo);color:#C2410C;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;z-index:3}
 .dn.on{opacity:1;transform:none}
 @media(max-width:720px){.asm-note{left:16px;bottom:48px}.dn{left:16px;right:auto;bottom:18px}}
+/* Fix tall portrait viewport when opened in Phone Desktop Mode */
+@media (min-width: 941px) and (min-aspect-ratio: 1/1) {
+  .pin {
+    min-height: clamp(620px, 86vh, 840px);
+    align-items: center;
+    padding-top: 12px;
+    padding-bottom: 36px;
+  }
+}
+@media (min-width: 941px) and (max-aspect-ratio: 3/4) {
+  .pin {
+    min-height: auto;
+    padding: 44px 0 64px;
+    align-items: center;
+  }
+  .art {
+    height: 420px;
+  }
+}
