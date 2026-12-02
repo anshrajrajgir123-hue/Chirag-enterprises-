@@ -17,7 +17,7 @@ const publicDir = path.join(__dirname, 'public');
 
 app.set('trust proxy', 1);
 
-// 1. Canonical Host & HTTPS Redirect (Works even if NODE_ENV is not set)
+// 1. Canonical Host & HTTPS Redirect
 app.use((req, res, next) => {
   const host = (req.headers.host || '').split(':')[0];
   const isLocal = host === 'localhost' || host === '127.0.0.1';
@@ -63,24 +63,30 @@ app.use(
 );
 app.use(compression());
 
-// 5. Strict CORS configuration
-const allowedOrigins = (
-  process.env.ALLOWED_ORIGINS ||
-  'http://127.0.0.1:3000,http://localhost:3000,https://chiragent.in,https://www.chiragent.in'
-)
+// 5. CORS configuration (allows chiragent.in, www.chiragent.in, and configured ALLOWED_ORIGINS)
+const envOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+const allowedOrigins = new Set([
+  'http://127.0.0.1:3000',
+  'http://localhost:3000',
+  'https://chiragent.in',
+  'https://www.chiragent.in',
+  ...envOrigins
+]);
+
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.has(origin)) {
         return callback(null, true);
       }
+      console.warn('Blocked CORS origin:', origin);
       return callback(new Error('Not allowed by CORS'));
     },
-    methods: ['GET', 'POST']
+    methods: ['GET', 'POST', 'OPTIONS']
   })
 );
 
@@ -136,6 +142,7 @@ const inquirySchema = new mongoose.Schema({
   company: { type: String, trim: true, maxlength: 120, default: '' },
   phone: { type: String, trim: true, maxlength: 25, default: '' },
   email: { type: String, trim: true, lowercase: true, index: true, default: '' },
+  product: { type: String, trim: true, maxlength: 160, default: '' },
   message: { type: String, required: true, trim: true, maxlength: 1500 },
   createdAt: { type: Date, default: Date.now, index: true }
 });
@@ -165,6 +172,9 @@ const mailTransporter = nodemailer.createTransport({
   auth: {
     user: smtpUser,
     pass: smtpPass
+  },
+  tls: {
+    rejectUnauthorized: false
   }
 });
 
@@ -183,6 +193,7 @@ async function sendInquiryEmail(payload) {
     `Company: ${payload.company || 'Not provided'}`,
     `Phone: ${payload.phone || 'Not provided'}`,
     `Email: ${payload.email || 'Not provided'}`,
+    `Product Interest: ${payload.product || 'Not provided'}`,
     '',
     'Message / Requirement:',
     safeMessageText
@@ -196,6 +207,7 @@ async function sendInquiryEmail(payload) {
         <tr><td><strong>Company</strong></td><td>${payload.company || 'Not provided'}</td></tr>
         <tr><td><strong>Phone</strong></td><td>${payload.phone || 'Not provided'}</td></tr>
         <tr><td><strong>Email</strong></td><td>${payload.email || 'Not provided'}</td></tr>
+        <tr><td><strong>Product Interest</strong></td><td>${payload.product || 'Not provided'}</td></tr>
         <tr><td><strong>Message</strong></td><td>${payload.message.replace(/\n/g, '<br>')}</td></tr>
       </table>
     </div>
@@ -277,13 +289,14 @@ app.post(
       .matches(/^[0-9+\-\s()]{7,20}$/)
       .withMessage('Valid phone number is required'),
     body('email').optional({ checkFalsy: true }).trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
+    body('product').optional({ checkFalsy: true }).trim().isLength({ max: 160 }).escape(),
     body('message').trim().notEmpty().withMessage('Message is required').isLength({ max: 1500 }).escape()
   ],
   async (req, res, next) => {
     try {
       const errors = validationResult(req);
       if (!errors.isEmpty()) {
-        return res.status(400).json({ ok: false, errors: errors.array() });
+        return res.status(400).json({ ok: false, error: errors.array()[0].msg, errors: errors.array() });
       }
 
       const payload = {
@@ -291,6 +304,7 @@ app.post(
         company: req.body.company || '',
         phone: req.body.phone || '',
         email: req.body.email || '',
+        product: req.body.product || '',
         message: req.body.message
       };
 
@@ -303,18 +317,10 @@ app.post(
       try {
         await sendInquiryEmail(payload);
       } catch (mailErr) {
-        console.error('Inquiry email send failed:', mailErr.message);
-        if (savedId) {
-          return res.status(201).json({
-            ok: true,
-            id: savedId,
-            emailSent: false,
-            message: 'Inquiry saved, but email notification could not be sent.'
-          });
-        }
+        console.error('Inquiry email send failed:', mailErr);
         return res.status(502).json({
           ok: false,
-          error: 'Unable to send inquiry email right now. Please try again shortly.'
+          error: `Email error: ${mailErr.message}`
         });
       }
 
