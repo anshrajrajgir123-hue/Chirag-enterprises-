@@ -213,7 +213,7 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
 .qmodal-x:hover{background:var(--acc);border-color:var(--acc);color:#fff}
 .qmodal form{padding:0;border:none;background:none;box-shadow:none;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
-/* Video-reference micro-interactions: kinetic 3D row flip, scroll-lit text, rolling strip */
+/* Video-reference micro-interactions */
 .klist{border-top:1px solid var(--line);margin-top:28px}
 .krow{position:relative;height:58px;overflow:hidden;border-bottom:1px solid var(--line);cursor:default}
 .krow-track{transition:transform .42s cubic-bezier(.22,1,.36,1)}
@@ -327,7 +327,7 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
 .dn{position:absolute;right:32px;bottom:28px;font:600 12.5px var(--mo);color:#C2410C;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;z-index:3}
 .dn.on{opacity:1;transform:none}
 @media(max-width:720px){.asm-note{left:16px;bottom:48px}.dn{left:16px;right:auto;bottom:18px}}
-/* Fix tall portrait viewport when opened in Phone Desktop Mode */
+/* Landscape desktop viewport */
 @media (min-width: 941px) and (min-aspect-ratio: 1/1) {
   .pin {
     min-height: clamp(620px, 86vh, 840px);
@@ -336,30 +336,29 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
     padding-bottom: 36px;
   }
 }
-@media (min-width: 941px) and (max-aspect-ratio: 3/4) {
-  .pin {
-    min-height: auto;
-    padding: 44px 0 64px;
-    align-items: center;
-  }
-  .art {
-    height: 420px;
-  }
-}
-/* Phone Desktop Mode (tall portrait screen >= 941px) fix */
-@media (min-width: 941px) and (max-aspect-ratio: 3/4) {
-  .pin {
+/* Fix giant coupler & blank space in Phone Desktop Mode / tall portrait viewports */
+@media (min-width: 941px) and (max-aspect-ratio: 4/5) {
+  .stage .pin {
     min-height: auto !important;
     height: auto !important;
-    padding: 36px 0 48px !important;
+    padding: 32px 0 44px !important;
     align-items: center !important;
   }
   .hg {
     padding-top: 0 !important;
+    align-items: center !important;
     gap: 24px !important;
   }
   .art {
-    height: 360px !important;
-    min-height: 360px !important;
+    height: 320px !important;
+    min-height: 320px !important;
+    max-height: 320px !important;
+  }
+  .art svg {
+    max-height: 300px !important;
+    width: auto !important;
+  }
+  .asm {
+    height: 150vh !important;
   }
 }

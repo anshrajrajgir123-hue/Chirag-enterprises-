@@ -297,6 +297,8 @@ function init3D(){
 
  return{
   resize:function(){
+   var portraitDesk=innerWidth>=940&&innerHeight>innerWidth*1.15;
+   camera.fov=portraitDesk?44:32;
    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
    renderer.setSize(innerWidth,innerHeight);
    dirty=true;
@@ -311,17 +313,23 @@ function init3D(){
    }
 
    var y=sy,H=innerHeight,W=innerWidth,m=W<940,xs=W<560;
+   var tallDesk=!m && H > W * 1.15;
+   var targetFov=tallDesk?44:32;
+   if(camera.fov!==targetFov){
+    camera.fov=targetFov;
+    camera.updateProjectionMatrix();
+   }
+
    var ar=art.getBoundingClientRect();
    var asmTopDoc=asm.offsetTop,asmH=asm.offsetHeight,pinH=H-72;
    var apTop=asmTopDoc-y;
    var apBottom=asmTopDoc+asmH-y;
    var pinned=apTop<=72;
    var pastAsm=apBottom<H;
-   var tallDesk=!m && H > W * 1.25;
-   var asmScale=xs?0.88:(m?0.96:(tallDesk?0.86:1.22));
-   var heroSc=xs?0.92:(m?0.96:(tallDesk?0.84:1.18));
-   var midSc1=xs?0.84:(m?0.88:(tallDesk?0.80:1.06));
-   var midSc2=xs?0.88:(m?0.94:(tallDesk?0.84:1.14));
+   var asmScale=xs?0.88:(m?0.96:(tallDesk?0.74:1.22));
+   var heroSc=xs?0.92:(m?0.96:(tallDesk?0.72:1.18));
+   var midSc1=xs?0.84:(m?0.88:(tallDesk?0.68:1.06));
+   var midSc2=xs?0.88:(m?0.94:(tallDesk?0.72:1.14));
    var asmCenterPy=72+pinH*0.5;
 
    if(!pinned){
@@ -398,10 +406,10 @@ function init3D(){
     var bandStop=Math.max(asmEnd+140,band.offsetTop-H*0.35);
     var k2=[
      {s:asmEnd,px:W*0.5,py:asmCenterPy,sc:asmScale,rx:0.20,ry:-0.32,rz:-Math.PI/2},
-     {s:Math.max(asmEnd+40,qual.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.82:(m?0.86:1.02),rx:Math.PI*1.15,ry:2.4,rz:-0.55},
-     {s:Math.max(asmEnd+80,certs.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.86:(m?0.88:1.10),rx:Math.PI*2.25,ry:4.2,rz:0.55},
-     {s:Math.max(asmEnd+120,apps.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.82:(m?0.86:1.02),rx:Math.PI*3.15,ry:5.6,rz:-0.35},
-     {s:bandStop,px:W*0.5,py:H*0.5,sc:xs?0.86:(m?0.88:1.14),rx:0.22+Math.PI*4,ry:Math.PI*2,rz:0}
+     {s:Math.max(asmEnd+40,qual.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.82:(m?0.86:(tallDesk?0.68:1.02)),rx:Math.PI*1.15,ry:2.4,rz:-0.55},
+     {s:Math.max(asmEnd+80,certs.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.86:(m?0.88:(tallDesk?0.72:1.10)),rx:Math.PI*2.25,ry:4.2,rz:0.55},
+     {s:Math.max(asmEnd+120,apps.offsetTop-H*0.25),px:W*0.5,py:H*0.5,sc:xs?0.82:(m?0.86:(tallDesk?0.68:1.02)),rx:Math.PI*3.15,ry:5.6,rz:-0.35},
+     {s:bandStop,px:W*0.5,py:H*0.5,sc:xs?0.86:(m?0.88:(tallDesk?0.74:1.14)),rx:0.22+Math.PI*4,ry:Math.PI*2,rz:0}
     ],j=0;
     while(j<3&&y>k2[j+1].s)j++;
     var a2=k2[j],b2=k2[j+1],t2=ease(seg(y,a2.s,b2.s));
@@ -421,6 +429,7 @@ function init3D(){
 
 engine=init3D();
 if(engine){
+ engine.resize();
  addEventListener("resize",engine.resize);
  (function loop(){
   engine.render();
@@ -543,6 +552,57 @@ $$("#nav a").forEach(function(a){
 var links=$$("#nav ul a"),so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-40% 0px -55% 0px"});
 $$("main section[id]").forEach(function(s){so.observe(s)});
 
+/* Helper to submit any inquiry form to /api/inquiry */
+async function submitInquiryForm(form,statusEl,onSuccess){
+ var formData=new FormData(form);
+ var product=(formData.get("t")||"").toString().trim();
+ var reqText=(formData.get("message")||formData.get("r")||"").toString().trim();
+ var payload={
+  name:(formData.get("name")||formData.get("n")||"").toString().trim(),
+  company:(formData.get("company")||formData.get("c")||"").toString().trim(),
+  phone:(formData.get("phone")||formData.get("p")||"").toString().trim(),
+  email:(formData.get("email")||formData.get("e")||"").toString().trim(),
+  message:product?(reqText?"["+product+"] "+reqText:product):reqText
+ };
+ if(!payload.name||!/\S+@\S+\.\S+/.test(payload.email)||!payload.message){
+  if(statusEl){
+   statusEl.style.color="#B91C1C";
+   statusEl.textContent="Please enter name, valid email and requirement.";
+  }
+  return;
+ }
+ if(statusEl){
+  statusEl.style.color="#52525B";
+  statusEl.textContent="Submitting...";
+ }
+ try{
+  var res=await fetch("/api/inquiry",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(payload)
+  });
+  var data=await res.json();
+  if(res.ok&&data.ok){
+   if(statusEl){
+    statusEl.style.color="#1a8a4a";
+    statusEl.textContent="Thank you! Your inquiry has been received.";
+   }
+   form.reset();
+   if(onSuccess)onSuccess();
+  }else{
+   if(statusEl){
+    statusEl.style.color="#B91C1C";
+    statusEl.textContent=(data.errors&&data.errors[0]&&data.errors[0].msg)||data.error||"Please fill required fields properly.";
+   }
+  }
+ }catch(_err){
+  if(statusEl){
+   statusEl.style.color="#B91C1C";
+   statusEl.textContent="Network error. Please try again.";
+  }
+ }
+}
+
 var form=$("#f");
 if(form){
  function focusForm(){
@@ -555,8 +615,10 @@ if(form){
    if(location.pathname.indexOf("contact")!==-1||a.getAttribute("href")==="#f")focusForm();
   });
  });
- form.addEventListener("submit",function(e){e.preventDefault();var f=e.target,ok=f.n.value.trim()&&/\S+@\S+\.\S+/.test(f.e.value),m=$("#ok");
-  if(m){m.style.color=ok?"#1a8a4a":"#c0361a";m.textContent=ok?"Form checked. Backend not connected yet.":"Enter your name and a valid email."}});
+ form.addEventListener("submit",function(e){
+  e.preventDefault();
+  submitInquiryForm(e.target,$("#ok"));
+ });
 }
 
 /* Project Inquiry & Quotation Modal */
@@ -603,12 +665,10 @@ if(form){
 
  bg.querySelector("#qf").addEventListener("submit",function(e){
   e.preventDefault();
-  var f=e.target,ok=f.n.value.trim()&&/\S+@\S+\.\S+/.test(f.e.value),m=$("#qok");
-  if(m){
-   m.style.color=ok?"#1a8a4a":"#B91C1C";
-   m.textContent=ok?"Thank you! Your inquiry is noted.":"Enter your name and a valid email.";
-  }
-  if(ok){try{sessionStorage.setItem("ce_quote_shown","1");}catch(e){}setTimeout(closeModal,1400);}
+  submitInquiryForm(e.target,$("#qok"),function(){
+   try{sessionStorage.setItem("ce_quote_shown","1");}catch(err){}
+   setTimeout(closeModal,1400);
+  });
  });
 })();
 
@@ -672,35 +732,3 @@ if(form){
  addEventListener("keydown",function(e){if(e.key==="Escape"&&bg.classList.contains("open"))closeDoc();});
 })();
 })();
-
-document.addEventListener("DOMContentLoaded",function(){
- var form=document.querySelector("form");
- if(!form)return;
- form.addEventListener("submit",async function(e){
-  e.preventDefault();
-  var formData=new FormData(form);
-  var payload={
-   name:(formData.get("name")||formData.get("n")||"").toString().trim(),
-   company:(formData.get("company")||formData.get("c")||"").toString().trim(),
-   phone:(formData.get("phone")||formData.get("p")||"").toString().trim(),
-   email:(formData.get("email")||formData.get("e")||"").toString().trim(),
-   message:(formData.get("message")||formData.get("r")||"").toString().trim()
-  };
-  try{
-   var res=await fetch("/api/inquiry",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(payload)
-   });
-   var data=await res.json();
-   if(res.ok&&data.ok){
-    alert("Inquiry submitted successfully!");
-    form.reset();
-   }else{
-    alert("Please fill required fields properly.");
-   }
-  }catch(_err){
-   alert("Network error. Please try again.");
-  }
- });
-});
