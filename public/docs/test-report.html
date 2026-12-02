@@ -20,14 +20,20 @@
 <meta name="twitter:description" content="Batch UTM tensile test report and IIT Roorkee Low Cycle Fatigue, Cyclic, and High Cycle Fatigue test reports for Chirag Enterprises rebar couplers.">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=9">
 <style>
 .doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:34px;max-width:900px;margin:0 auto}
 .doc-hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:22px;gap:16px;flex-wrap:wrap}
-.doc table{width:100%;border-collapse:collapse;margin:18px 0 24px;font-size:14px}
+.doc-tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0 24px}
+.doc table{width:100%;min-width:520px;border-collapse:collapse;margin:0;font-size:14px}
 .doc th,.doc td{border:1px solid var(--line);padding:12px 14px;text-align:left}
 .doc th{background:var(--bg2);font-weight:700}
 .doc-bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+@media(max-width:640px){
+ .doc{padding:20px 16px}
+ .doc h2{font-size:20px!important}
+ .doc th,.doc td{padding:9px 10px;font-size:13px}
+}
 @media print{header,footer,.page-hero,.doc-bar,#bar{display:none!important}.page-sheet{padding:0!important;margin:0!important;border-radius:0!important}.doc{border:none;padding:0}}
 </style>
 </head>
@@ -36,7 +42,7 @@
 <header id="hd"><div class="wrap"><nav class="nav" id="nav">
 <a class="logo" href="../index.html"><img src="../logo.jpg" alt="Chirag Enterprises"><span>Chirag <em>Enterprises</em><sup class="logo-reg" aria-label="Registered">R</sup></span></a>
 <ul><li><a href="../index.html">Home</a></li><li><a href="../about.html">About Us</a></li><li class="has-drop"><a href="../products.html">Products</a><div class="nav-drop"><a href="../rebar-couplers.html">Rebar Couplers</a><a href="../other-products.html">Other Products</a></div></li><li class="has-drop"><a class="on" href="#" onclick="return false">Certifications</a><div class="nav-drop"><a href="test-report.html">Test Report</a><a href="bis-iso-verified.html">BIS &amp; ISO Verified</a></div></li><li><a href="../contact.html">Contact Us</a></li></ul>
-<a class="btn p" href="../contact.html#f">Get a Quote</a><a class="mob-call" href="tel:+919971888588" aria-label="Call +91 99718 88588"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a><button class="menu" id="mb" aria-label="Open menu" aria-expanded="false">☰</button>
+<a class="btn p" href="../contact.html#f">Get a Quote</a><a class="mob-call" href="tel:+919971888588" aria-label="Call +91 99718 88588"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a><button class="menu" id="mb" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
 </nav></div></header>
 
 <main>
@@ -54,6 +60,7 @@
 </div>
 <h2 style="font-size:24px;margin-bottom:8px">Mechanical Rebar Coupler · Batch Test Report</h2>
 <p style="color:var(--mute)">In-house Universal Testing Machine (UTM) and thread gauge verification summary for Chirag Enterprises couplers (Ø 16-40 mm TMT Fe500D / Fe550D).</p>
+<div class="doc-tbl-wrap">
 <table>
 <thead><tr><th>Parameter</th><th>Standard Requirement</th><th>Observed Result</th><th>Status</th></tr></thead>
 <tbody>
@@ -63,6 +70,7 @@
 <tr><td>Material Grade</td><td>Tested Carbon Steel (EN8D / C45)</td><td>Mill Test Certificate Verified</td><td><strong>PASS</strong></td></tr>
 </tbody>
 </table>
+</div>
 <h3 style="font-size:18px;margin:26px 0 12px">IIT Roorkee Certified Lab Test Reports (IS 16172:2023)</h3>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px">
  <a href="files/IIT-Roorkee-Low-Cycle-Fatigue-Test-Report.jpg" target="_blank" rel="noopener" style="display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;text-align:center;padding:8px">
@@ -89,7 +97,7 @@
 <div><b>Coupler Range</b><a href="../coupler-detail.html?item=p-bar">P-Bar Coupler</a><a href="../coupler-detail.html?item=t-bar">T-Bar Coupler</a><a href="../coupler-detail.html?item=r-b">R-B Coupler</a><a href="../coupler-detail.html?item=position">Position Coupler</a><a href="../coupler-detail.html?item=weld">Weld Coupler</a><a href="../coupler-detail.html?item=hd-anchor">HD Anchor</a><a href="../coupler-detail.html?item=snapfit">SnapFit Coupler</a></div>
 <div><b>Plant &amp; Sales Office</b><div class="ft-contact"><span>Plot No. 14, Industrial Area, Phase II, India</span><span>Phone: +91 99718 88588</span><span>Alt Phone: +91 99583 01078</span><span>Email: info@chiragent.in</span><span>Alt Email: chiragentfbd@gmail.com</span></div><a class="btn p" style="margin-top:14px;display:inline-flex" href="../contact.html#f">Request Project Quote</a></div>
 </div><div class="ft-bot"><span>© 2026 Chirag Enterprises. All rights reserved.</span><span>IS 16172 : 2023 (CM/L- 9512638120) · ISO 9001:2015</span></div></div></footer>
-<script src="../script.js"></script>
+<script src="../script.js?v=9" defer></script>
 <a class="mob-wa" href="https://wa.me/919971888588" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.48 15L2 22l5.15-1.52A9.92 9.92 0 0 0 12.04 22c5.48 0 9.94-4.46 9.94-9.95A9.95 9.95 0 0 0 12.04 2zm5.79 14.08c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.12-1.91-.12-.44-.14-1-.33-1.72-.64-3.02-1.31-4.99-4.35-5.14-4.55-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38h.59c.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.32.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.48.12.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.08.12.08.7-.16 1.38z"/></svg></a>
 </body>
 </html>
