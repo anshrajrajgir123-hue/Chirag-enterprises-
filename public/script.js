@@ -327,9 +327,9 @@ function init3D(){
    var pinned=apTop<=72;
    var pastAsm=apBottom<H;
    var asmScale=xs?0.88:(m?0.96:(tallDesk?0.48:1.22));
-var heroSc=xs?0.92:(m?0.96:(tallDesk?0.45:1.18));
-var midSc1=xs?0.84:(m?0.88:(tallDesk?0.42:1.06));
-var midSc2=xs?0.88:(m?0.94:(tallDesk?0.45:1.14));
+   var heroSc=xs?0.92:(m?0.96:(tallDesk?0.45:1.18));
+   var midSc1=xs?0.84:(m?0.88:(tallDesk?0.42:1.06));
+   var midSc2=xs?0.88:(m?0.94:(tallDesk?0.45:1.14));
    var asmCenterPy=72+pinH*0.5;
 
    if(!pinned){
@@ -514,11 +514,15 @@ if(lits.length){
 
 if(!rm&&matchMedia("(hover:hover)").matches){$$(".card:not(.pc),.ind").forEach(function(c){c.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+x*5+"deg) rotateX("+(-y*5)+"deg) translateY(-5px)"});c.addEventListener("mouseleave",function(){c.style.transform=""})})}
 
+/* Mobile Hamburger Menu (#mb) & Dropdowns */
 var mb=$("#mb"),nav=$("#nav");
 if(mb&&nav){
- mb.addEventListener("click",function(){
+ mb.addEventListener("click",function(e){
+  e.preventDefault();
+  e.stopPropagation();
   var o=nav.classList.toggle("open");
-  mb.setAttribute("aria-expanded",o);
+  mb.setAttribute("aria-expanded",String(o));
+  mb.textContent=o?"\u2715":"\u2630";
   if(!o)$$("#nav li.has-drop").forEach(function(li){li.classList.remove("open")});
  });
 }
@@ -545,7 +549,10 @@ $$("#nav a").forEach(function(a){
  a.addEventListener("click",function(){
   if(nav)nav.classList.remove("open");
   $$("#nav li.has-drop").forEach(function(li){li.classList.remove("open")});
-  if(mb)mb.setAttribute("aria-expanded","false");
+  if(mb){
+   mb.setAttribute("aria-expanded","false");
+   mb.textContent="\u2630";
+  }
  });
 });
 
@@ -732,33 +739,3 @@ if(form){
  addEventListener("keydown",function(e){if(e.key==="Escape"&&bg.classList.contains("open"))closeDoc();});
 })();
 })();
-document.addEventListener('DOMContentLoaded', () => {
-  const toggleBtn = document.querySelector(
-    '#menu-btn, #mobile-menu-btn, .menu-toggle, .hamburger, .nav-toggle, button[aria-label*="menu" i]'
-  );
-  const navMenu = document.querySelector(
-    '#nav-links, #mobile-menu, .nav-links, .nav-menu, .mobile-menu, header nav ul'
-  );
-
-  if (toggleBtn && navMenu) {
-    // Purane duplicate listeners hatane ke liye clone replace
-    const freshBtn = toggleBtn.cloneNode(true);
-    toggleBtn.parentNode.replaceChild(freshBtn, toggleBtn);
-
-    freshBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      navMenu.classList.toggle('active');
-      navMenu.classList.toggle('open');
-      freshBtn.classList.toggle('active');
-    });
-
-    // Kisi link par click karne par menu band ho jaye
-    navMenu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navMenu.classList.remove('active', 'open');
-        freshBtn.classList.remove('active');
-      });
-    });
-  }
-});
