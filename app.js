@@ -5,7 +5,9 @@ const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const compression = require('compression');
+const nodemailer = require('nodemailer');
 const { body, validationResult } = require('express-validator');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const app = express();
@@ -13,7 +15,6 @@ const port = Number(process.env.PORT) || 3000;
 const hostBind = process.env.HOST || '0.0.0.0';
 const publicDir = path.join(__dirname, 'public');
 
-app.set('trust proxy', 1);
 app.set('trust proxy', 1);
 
 // 1. Canonical Host & HTTPS Redirect (Works even if NODE_ENV is not set)
@@ -50,26 +51,10 @@ app.get('/sitemap.xml', (req, res) => {
 // 3. Serve robots.txt cleanly
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain');
-  res.send(`User-agent: *\nAllow: /\nSitemap: https://chiragent.in/sitemap.xml`);
+  res.send('User-agent: *\nAllow: /\nSitemap: https://chiragent.in/sitemap.xml');
 });
 
-// 1. Production HTTPS & canonical host redirect (skip in non-production)
-app.use((req, res, next) => {
-  if (process.env.NODE_ENV !== 'production') return next();
-
-  const host = (req.headers.host || '').split(':')[0];
-  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
-  const preferredHost = (process.env.PREFERRED_HOST || 'chiragent.in')
-    .replace(/^https?:\/\//, '')
-    .replace(/\/.*$/, '');
-
-  if (!isHttps || host !== preferredHost) {
-    return res.redirect(301, `https://${preferredHost}${req.originalUrl}`);
-  }
-  next();
-});
-
-// 2. Security headers & compression
+// 4. Security headers & compression
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -78,9 +63,10 @@ app.use(
 );
 app.use(compression());
 
-// 3. Strict CORS configuration
+// 5. Strict CORS configuration
 const allowedOrigins = (
-  process.env.ALLOWED_ORIGINS || 'http://127.0.0.1:3000,http://localhost:3000,https://chiragent.in,https://www.chiragent.in'
+  process.env.ALLOWED_ORIGINS ||
+  'http://127.0.0.1:3000,http://localhost:3000,https://chiragent.in,https://www.chiragent.in'
 )
   .split(',')
   .map((origin) => origin.trim())
@@ -98,7 +84,7 @@ app.use(
   })
 );
 
-// 4. Body parsers & Express v5-safe NoSQL injection sanitizer
+// 6. Body parsers & Express v5-safe NoSQL injection sanitizer
 function sanitizePayloadInPlace(value) {
   if (Array.isArray(value)) {
     value.forEach(sanitizePayloadInPlace);
@@ -134,7 +120,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// 5. Rate limiter for /api routes
+// 7. Rate limiter for /api routes
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
@@ -144,7 +130,7 @@ const apiLimiter = rateLimit({
 });
 app.use('/api/', apiLimiter);
 
-// 6. Mongoose schema & MongoDB Atlas connection
+// 8. Mongoose schema & MongoDB Atlas connection
 const inquirySchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   company: { type: String, trim: true, maxlength: 120, default: '' },
@@ -165,7 +151,67 @@ if (process.env.MONGO_URI) {
   console.log('MONGO_URI not set yet in .env — running without database save');
 }
 
-// 7. Static files & page routes (no-store for HTML so updates show immediately)
+// 9. Nodemailer Hostinger SMTP transporter
+const smtpHost = process.env.SMTP_HOST || 'smtp.hostinger.com';
+const smtpPort = Number(process.env.SMTP_PORT) || 465;
+const smtpUser = process.env.SMTP_USER || 'info@chiragent.in';
+const smtpPass = process.env.SMTP_PASS || 'Chirag@09876';
+const inquiryTo = process.env.INQUIRY_TO || 'info@chiragent.in';
+
+const mailTransporter = nodemailer.createTransport({
+  host: smtpHost,
+  port: smtpPort,
+  secure: smtpPort === 465,
+  auth: {
+    user: smtpUser,
+    pass: smtpPass
+  }
+});
+
+async function sendInquiryEmail(payload) {
+  const safeMessageText = String(payload.message)
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+
+  const textBody = [
+    'New Website Inquiry — Chirag Enterprises',
+    '-----------------------------------------',
+    `Name: ${payload.name}`,
+    `Company: ${payload.company || 'Not provided'}`,
+    `Phone: ${payload.phone || 'Not provided'}`,
+    `Email: ${payload.email || 'Not provided'}`,
+    '',
+    'Message / Requirement:',
+    safeMessageText
+  ].join('\n');
+
+  const htmlBody = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111">
+      <h2 style="margin-bottom:12px">New Website Inquiry — Chirag Enterprises</h2>
+      <table cellpadding="8" cellspacing="0" border="1" style="border-collapse:collapse;border-color:#ddd;min-width:320px">
+        <tr><td><strong>Name</strong></td><td>${payload.name}</td></tr>
+        <tr><td><strong>Company</strong></td><td>${payload.company || 'Not provided'}</td></tr>
+        <tr><td><strong>Phone</strong></td><td>${payload.phone || 'Not provided'}</td></tr>
+        <tr><td><strong>Email</strong></td><td>${payload.email || 'Not provided'}</td></tr>
+        <tr><td><strong>Message</strong></td><td>${payload.message.replace(/\n/g, '<br>')}</td></tr>
+      </table>
+    </div>
+  `;
+
+  return mailTransporter.sendMail({
+    from: `"Chirag Enterprises Website" <${smtpUser}>`,
+    to: inquiryTo,
+    replyTo: payload.email || smtpUser,
+    subject: `New Inquiry from ${payload.name}${payload.company ? ` (${payload.company})` : ''}`,
+    text: textBody,
+    html: htmlBody
+  });
+}
+
+// 10. Static files & page routes (no-store for HTML so updates show immediately)
 const noStoreHtml = (res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
@@ -211,7 +257,7 @@ for (const [route, file] of pages) {
   });
 }
 
-// 8. Health & Inquiry APIs
+// 11. Health & Inquiry APIs
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     ok: true,
@@ -248,19 +294,35 @@ app.post(
         message: req.body.message
       };
 
+      let savedId = null;
       if (mongoose.connection.readyState === 1) {
         const saved = await Inquiry.create(payload);
-        return res.status(201).json({
-          ok: true,
-          id: saved._id,
-          message: 'Inquiry saved to database successfully.'
+        savedId = saved._id;
+      }
+
+      try {
+        await sendInquiryEmail(payload);
+      } catch (mailErr) {
+        console.error('Inquiry email send failed:', mailErr.message);
+        if (savedId) {
+          return res.status(201).json({
+            ok: true,
+            id: savedId,
+            emailSent: false,
+            message: 'Inquiry saved, but email notification could not be sent.'
+          });
+        }
+        return res.status(502).json({
+          ok: false,
+          error: 'Unable to send inquiry email right now. Please try again shortly.'
         });
       }
 
-      console.log('Inquiry received (DB not connected):', payload);
       return res.status(201).json({
         ok: true,
-        message: 'Inquiry received successfully.'
+        ...(savedId ? { id: savedId } : {}),
+        emailSent: true,
+        message: 'Inquiry submitted and sent to info@chiragent.in.'
       });
     } catch (err) {
       next(err);
@@ -268,7 +330,7 @@ app.post(
   }
 );
 
-// 9. 404 fallback & centralized error handler
+// 12. 404 fallback & centralized error handler
 app.use((req, res) => {
   noStoreHtml(res);
   res.status(404).sendFile(path.join(publicDir, 'index.html'));
