@@ -136,7 +136,7 @@ const apiLimiter = rateLimit({
 });
 app.use('/api/', apiLimiter);
 
-// 8. Mongoose schema & MongoDB Atlas connection
+// 8. Mongoose schema & MongoDB Atlas connection (with IPv4 force + auto-retry)
 const inquirySchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   company: { type: String, trim: true, maxlength: 120, default: '' },
@@ -149,14 +149,25 @@ const inquirySchema = new mongoose.Schema({
 
 const Inquiry = mongoose.models.Inquiry || mongoose.model('Inquiry', inquirySchema);
 
-if (process.env.MONGO_URI) {
-  mongoose
-    .connect(process.env.MONGO_URI)
-    .then(() => console.log('MongoDB Atlas connected successfully'))
-    .catch((err) => console.error('MongoDB connection error:', err.message));
-} else {
-  console.log('MONGO_URI not set yet in .env — running without database save');
+async function connectMongoWithRetry() {
+  if (!process.env.MONGO_URI) {
+    console.log('MONGO_URI not set yet — running without database save');
+    return;
+  }
+
+  try {
+    await mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 15000,
+      family: 4
+    });
+    console.log('MongoDB Atlas connected successfully');
+  } catch (err) {
+    console.error('MongoDB connection error:', err.name, err.code || '', err.message);
+    setTimeout(connectMongoWithRetry, 10000);
+  }
 }
+
+connectMongoWithRetry();
 
 // 9. Nodemailer Hostinger SMTP transporter
 const smtpHost = process.env.SMTP_HOST || 'smtp.hostinger.com';
