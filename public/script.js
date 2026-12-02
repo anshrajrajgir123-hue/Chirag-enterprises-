@@ -317,10 +317,11 @@ function init3D(){
    var apBottom=asmTopDoc+asmH-y;
    var pinned=apTop<=72;
    var pastAsm=apBottom<H;
-   var asmScale=xs?0.88:(m?0.96:1.22);
-   var heroSc=xs?0.92:(m?0.96:1.18);
-   var midSc1=xs?0.84:(m?0.88:1.06);
-   var midSc2=xs?0.88:(m?0.94:1.14);
+   var tallDesk=!m && H > W * 1.25;
+   var asmScale=xs?0.88:(m?0.96:(tallDesk?0.86:1.22));
+   var heroSc=xs?0.92:(m?0.96:(tallDesk?0.84:1.18));
+   var midSc1=xs?0.84:(m?0.88:(tallDesk?0.80:1.06));
+   var midSc2=xs?0.88:(m?0.94:(tallDesk?0.84:1.14));
    var asmCenterPy=72+pinH*0.5;
 
    if(!pinned){

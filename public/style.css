@@ -346,3 +346,20 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
     height: 420px;
   }
 }
+/* Phone Desktop Mode (tall portrait screen >= 941px) fix */
+@media (min-width: 941px) and (max-aspect-ratio: 3/4) {
+  .pin {
+    min-height: auto !important;
+    height: auto !important;
+    padding: 36px 0 48px !important;
+    align-items: center !important;
+  }
+  .hg {
+    padding-top: 0 !important;
+    gap: 24px !important;
+  }
+  .art {
+    height: 360px !important;
+    min-height: 360px !important;
+  }
+}
