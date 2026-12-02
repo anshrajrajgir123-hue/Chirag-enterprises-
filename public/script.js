@@ -8,8 +8,52 @@ function seg(p,a,b){return c01((p-a)/(b-a))}
 function lerp(a,b,t){return a+(b-a)*t}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 
+/* ---------- ALL PRODUCT OPTIONS FOR DROPDOWNS ---------- */
+var ALL_PRODUCT_OPTIONS=[
+ "P-Bar Coupler \u2014 Parallel Thread (16-40 mm)",
+ "T-Bar Coupler \u2014 Taper Thread (16-40 mm)",
+ "R-B Coupler \u2014 Parallel Thread (16-40 mm)",
+ "Position Coupler \u2014 Adjustable Closer (16-40 mm)",
+ "Weld Coupler \u2014 Weldable Sleeve (16-40 mm)",
+ "HD Anchor \u2014 Headed End Anchor (16-40 mm)",
+ "SnapFit Coupler \u2014 One-Touch Lock (16-40 mm)",
+ "Landis Rebar Threading Machine (16-40 mm)"
+];
+
+function populateProductSelects(){
+ $$("select").forEach(function(sel){
+  var lbl=sel.closest("label");
+  var match=(lbl&&/product interest/i.test(lbl.textContent))||[].some.call(sel.options,function(o){return /p-bar coupler/i.test(o.textContent)});
+  if(!match)return;
+  var seen=[].map.call(sel.options,function(o){return o.value||o.textContent});
+  ALL_PRODUCT_OPTIONS.forEach(function(item){
+   if(seen.indexOf(item)===-1){
+    var opt=document.createElement("option");
+    opt.value=item;
+    opt.textContent=item;
+    sel.appendChild(opt);
+   }
+  });
+ });
+}
+populateProductSelects();
+
+/* ---------- HIDE 3D COUPLER NEAR BOTTOM / FOOTER ---------- */
+var sceneEl=$("#scene3d"),sceneHidden=false;
+function updateSceneHideState(){
+ if(!sceneEl)return;
+ var stopEl=$("#contact")||$("footer");
+ var hide=false;
+ if(stopEl){
+  var r=stopEl.getBoundingClientRect();
+  if(r.top<=innerHeight*0.75)hide=true;
+ }
+ sceneHidden=hide;
+ sceneEl.classList.toggle("is-hidden",hide);
+}
+
 /* ---------- THREE.JS 3D COUPLER & HORIZONTAL REBAR ASSEMBLY ---------- */
-var canvas=$("#scene3d"),engine=null;
+var canvas=sceneEl,engine=null;
 function init3D(){
  if(!canvas||!asm||!art||typeof THREE==="undefined")return null;
  var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
@@ -255,6 +299,7 @@ function init3D(){
    dirty=true;
   },
   render:function(){
+   if(sceneHidden)return;
    if(!dirty)return;
    var ds=scrollY-sy,dx=tmx-mx,dy=tmy-my;
    sy+=ds*(rm?1:0.14);
@@ -380,6 +425,7 @@ if(engine){
 
 /* ---------- EXISTING PAGE INTERACTIONS ---------- */
 function frame(){
+ updateSceneHideState();
  var y=scrollY,H=innerHeight,h=document.documentElement.scrollHeight-H;
  bar.style.width=(h>0?y/h*100:0)+"%";hd.classList.toggle("s",y>8);
  if(st&&fill){
@@ -454,8 +500,40 @@ if(lits.length){
 
 if(!rm&&matchMedia("(hover:hover)").matches){$$(".card:not(.pc),.ind").forEach(function(c){c.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+x*5+"deg) rotateX("+(-y*5)+"deg) translateY(-5px)"});c.addEventListener("mouseleave",function(){c.style.transform=""})})}
 
-var mb=$("#mb"),nav=$("#nav");if(mb&&nav){mb.addEventListener("click",function(){var o=nav.classList.toggle("open");mb.setAttribute("aria-expanded",o)});}
-$$("#nav a").forEach(function(a){a.addEventListener("click",function(){nav&&nav.classList.remove("open")})});
+var mb=$("#mb"),nav=$("#nav");
+if(mb&&nav){
+ mb.addEventListener("click",function(){
+  var o=nav.classList.toggle("open");
+  mb.setAttribute("aria-expanded",o);
+  if(!o)$$("#nav li.has-drop").forEach(function(li){li.classList.remove("open")});
+ });
+}
+
+/* Mobile tap toggle for Products & Certifications dropdowns */
+$$("#nav li.has-drop").forEach(function(li){
+ var trigger=li.querySelector(":scope > a");
+ if(!trigger)return;
+ trigger.addEventListener("click",function(e){
+  if(innerWidth<=940){
+   var href=trigger.getAttribute("href");
+   var isOpen=li.classList.contains("open");
+   $$("#nav li.has-drop").forEach(function(other){if(other!==li)other.classList.remove("open")});
+   if(!isOpen||!href||href==="#"||href.endsWith("products.html")){
+    e.preventDefault();
+    li.classList.toggle("open");
+   }
+  }
+ });
+});
+
+$$("#nav a").forEach(function(a){
+ if(a.parentElement&&a.parentElement.matches("li.has-drop")&&a===a.parentElement.querySelector(":scope > a"))return;
+ a.addEventListener("click",function(){
+  if(nav)nav.classList.remove("open");
+  $$("#nav li.has-drop").forEach(function(li){li.classList.remove("open")});
+  if(mb)mb.setAttribute("aria-expanded","false");
+ });
+});
 
 var links=$$("#nav ul a"),so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-40% 0px -55% 0px"});
 $$("main section[id]").forEach(function(s){so.observe(s)});
@@ -482,6 +560,7 @@ if(form){
  var bg=document.createElement("div");bg.className="qmodal-bg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");
  bg.innerHTML='<div class="qmodal"><button class="qmodal-x" type="button" aria-label="Close">✕</button><form id="qf" novalidate><h3 class="full" style="font-size:18px;margin-bottom:2px">Project Inquiry &amp; Quotation Form</h3><label>Name *<input name="n" required autocomplete="name" placeholder="Enter your full name"></label><label>Company Name *<input name="c" autocomplete="organization" placeholder="Contractor or engineering firm"></label><label>Email Address *<input type="email" name="e" required autocomplete="email" placeholder="name@company.com"></label><label>Phone Number *<input type="tel" name="p" autocomplete="tel" placeholder="+91 phone number"></label><label class="full">Product Interest *<select name="t"><option>P-Bar Coupler — Parallel Thread (16-40 mm)</option><option>T-Bar Coupler — Taper Thread</option><option>R-B Coupler — Parallel Thread</option></select></label><label class="full">Project Requirements *<textarea name="r" rows="2" placeholder="Share bar diameters, estimated splice quantities and project location."></textarea></label><div class="full"><button class="btn p" type="submit">Submit Inquiry</button> <span id="qok" role="status" style="margin-left:8px;font-weight:700;font-size:13px"></span></div></form></div>';
  document.body.appendChild(bg);
+ populateProductSelects();
 
  function openModal(){
   bg.classList.add("open");
@@ -587,38 +666,35 @@ if(form){
  addEventListener("keydown",function(e){if(e.key==="Escape"&&bg.classList.contains("open"))closeDoc();});
 })();
 })();
-document.addEventListener('DOMContentLoaded', () => {
-  const form = document.querySelector('form');
-  if (!form) return;
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const formData = new FormData(form);
-    const payload = {
-      name: (formData.get('name') || '').toString().trim(),
-      company: (formData.get('company') || '').toString().trim(),
-      phone: (formData.get('phone') || '').toString().trim(),
-      email: (formData.get('email') || '').toString().trim(),
-      message: (formData.get('message') || '').toString().trim()
-    };
-
-    try {
-      const res = await fetch('/api/inquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-
-      if (res.ok && data.ok) {
-        alert('Inquiry submitted successfully!');
-        form.reset();
-      } else {
-        alert('Please fill required fields properly.');
-      }
-    } catch {
-      alert('Network error. Please try again.');
-    }
-  });
+document.addEventListener("DOMContentLoaded",function(){
+ var form=document.querySelector("form");
+ if(!form)return;
+ form.addEventListener("submit",async function(e){
+  e.preventDefault();
+  var formData=new FormData(form);
+  var payload={
+   name:(formData.get("name")||formData.get("n")||"").toString().trim(),
+   company:(formData.get("company")||formData.get("c")||"").toString().trim(),
+   phone:(formData.get("phone")||formData.get("p")||"").toString().trim(),
+   email:(formData.get("email")||formData.get("e")||"").toString().trim(),
+   message:(formData.get("message")||formData.get("r")||"").toString().trim()
+  };
+  try{
+   var res=await fetch("/api/inquiry",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+   });
+   var data=await res.json();
+   if(res.ok&&data.ok){
+    alert("Inquiry submitted successfully!");
+    form.reset();
+   }else{
+    alert("Please fill required fields properly.");
+   }
+  }catch(_err){
+   alert("Network error. Please try again.");
+  }
+ });
 });

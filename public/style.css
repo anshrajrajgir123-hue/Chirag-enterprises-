@@ -46,8 +46,8 @@ header.s{border-color:var(--line);box-shadow:0 6px 24px rgba(10,15,31,.08)}
 .btn.d{background:var(--navy);color:#fff}.btn.d:hover{transform:translateY(-2px)}
 .menu{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:8px;width:42px;height:42px;color:var(--ink);font-size:20px;cursor:pointer}
 .stage{height:auto;position:relative}
-.pin{position:relative;top:0;height:auto;min-height:calc(100vh - 72px);display:grid;align-items:center;overflow:hidden}
-.hg{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center}
+.pin{position:relative;top:0;height:auto;min-height:calc(100vh - 72px);display:grid;align-items:start;padding-top:28px;overflow:hidden}
+.hg{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;padding-top:12px}
 h1{font-size:clamp(38px,5.2vw,64px);font-weight:800;margin:14px 0 20px}
 h1 em{font-style:normal;color:var(--ink);display:block}
 .lead{color:var(--mute);font-size:17.5px;max-width:54ch;margin-bottom:28px}
@@ -212,18 +212,6 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
 .qmodal-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:15px;cursor:pointer;display:grid;place-items:center;z-index:2;transition:background .2s,color .2s}
 .qmodal-x:hover{background:var(--acc);border-color:var(--acc);color:#fff}
 .qmodal form{padding:0;border:none;background:none;box-shadow:none;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:560px){
- .qmodal-bg{padding:10px!important;overflow-y:auto!important;overflow-x:hidden!important}
- .qmodal{width:min(360px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;max-height:84dvh!important;overflow-y:auto!important;overflow-x:hidden!important;padding:16px 14px!important;margin:auto!important;border-radius:10px}
- .qmodal h3,.qmodal h2{font-size:17px!important;padding-right:32px!important}
- .qmodal form{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%!important;max-width:100%!important}
- .qmodal label,.qmodal input,.qmodal select,.qmodal textarea,.qmodal button{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
- .qmodal label{font-size:12px!important;gap:3px!important}
- .qmodal input,.qmodal select,.qmodal textarea{padding:8px 10px!important;font-size:14px!important}
- .qmodal textarea{min-height:52px!important}
- .qmodal .btn{padding:10px 16px!important;min-height:40px!important;font-size:13.5px!important;justify-content:center!important}
- .qmodal-x{top:10px!important;right:10px!important;width:30px!important;height:30px!important}
-}
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
 /* Video-reference micro-interactions: kinetic 3D row flip, scroll-lit text, rolling strip */
 .klist{border-top:1px solid var(--line);margin-top:28px}
@@ -242,11 +230,11 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
 .lit-copy.lit{color:var(--ink)}
 @media(max-width:940px){
  header{background:rgba(255,255,255,.98);border-bottom:1px solid var(--line)}
- .nav{gap:8px}
- .logo{font-size:clamp(15.5px,4.4vw,20px);gap:7px;margin-right:auto;white-space:nowrap}
+ .nav{gap:6px}
+ .logo{font-size:clamp(15.5px,4.4vw,20px);gap:6px;margin-right:0;flex:1 1 auto;min-width:0;white-space:nowrap}
  .logo img{width:32px;height:32px}
  .nav ul,.nav>.btn{display:none}
- .mob-call,.menu{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#f4f4f5;color:var(--ink);flex-shrink:0;padding:0;cursor:pointer;transition:border-color .2s,background .2s}
+ .mob-call,.menu{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#f4f4f5;color:var(--ink);flex-shrink:0;padding:0;cursor:pointer;transition:border-color .2s,background .2s}
  .mob-call svg{width:18px;height:18px;display:block}
  .mob-call:active,.menu:active{transform:scale(.96)}
  .mob-wa{display:inline-flex;align-items:center;justify-content:center;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;background:#25D366;color:#fff;box-shadow:0 8px 24px rgba(37,211,102,.38);z-index:90;transition:transform .2s}
@@ -254,7 +242,8 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
  .mob-wa:active{transform:scale(.94)}
  .nav.open ul{display:flex;position:absolute;top:72px;left:0;right:0;flex-direction:column;gap:4px;background:var(--card);padding:16px 20px 20px;border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.14);z-index:60}
  .nav.open ul a{display:block;padding:10px 14px}
- .nav.open .nav-drop{position:static;opacity:1;transform:none;pointer-events:auto;box-shadow:none;border:none;background:var(--bg2);margin:4px 0 6px 12px}
+ .nav.open .nav-drop{display:none!important;position:static;opacity:0;pointer-events:none}
+ .nav.open li.has-drop.open .nav-drop{display:block!important;opacity:1;transform:none;pointer-events:auto;box-shadow:none;border:none;background:var(--bg2);margin:4px 0 6px 12px}
  .stage{height:auto}.pin{position:relative;top:0;height:auto;padding:28px 0 56px}.hg,.cg,.mg{grid-template-columns:1fr}.art{height:340px}.hint{display:none}
  .g4,.stats{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}.fg{grid-template-columns:1fr 1fr}.utm{position:static}section{padding:56px 0}
  .roll-strip{grid-template-columns:1fr 1fr}
@@ -262,11 +251,19 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
 }
 @media(max-width:560px){
  #scene3d{display:block!important;opacity:1!important}
- .wrap{padding:0 18px}
- .g3,.g4,.stats,form,.fg{grid-template-columns:1fr}
+ #scene3d.is-hidden{display:none!important}
+ .wrap{padding:0 14px}
+ .g3,.g4,.stats,form,.fg{grid-template-columns:minmax(0,1fr)}
+ .cg{grid-template-columns:minmax(0,1fr)!important;gap:16px!important;width:100%!important}
+ #contact form,.cg form,.cg .info{width:100%!important;max-width:100%!important;min-width:0!important;padding:16px 14px!important;box-sizing:border-box!important}
+ #contact form{grid-template-columns:minmax(0,1fr)!important}
+ #contact form h3,#contact form label,#contact form input,#contact form select,#contact form textarea,.info h3,.info div,.info small,.info a{max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+ #contact form h3,.info h3{font-size:17px!important;line-height:1.25!important}
+ .info-actions{flex-direction:column!important;width:100%!important}
+ .info-actions .btn{width:100%!important;justify-content:center!important;padding:11px 14px!important;font-size:13.5px!important;white-space:normal!important}
  .spec{display:none}
- .stage .pin{min-height:calc(100svh - 72px);display:flex;align-items:center;justify-content:center;padding:20px 0 56px;background:linear-gradient(180deg,rgba(255,255,255,.88) 0%,rgba(242,246,251,.85) 58%,rgba(232,239,248,.88) 100%)}
- .hg{gap:16px}
+ .stage .pin{min-height:calc(100svh - 72px);display:flex;align-items:flex-start;justify-content:center;padding:24px 0 56px;background:linear-gradient(180deg,rgba(255,255,255,.88) 0%,rgba(242,246,251,.85) 58%,rgba(232,239,248,.88) 100%)}
+ .hg{gap:16px;padding-top:12px}
  .hl{text-align:center;display:flex;flex-direction:column;align-items:center}
  .hl h1{font-size:clamp(26px,7.2vw,34px);line-height:1.18;max-width:16ch;margin:0 auto}
  .hl .lead{max-width:34ch;margin:14px auto 0;font-size:15px}
@@ -275,12 +272,24 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
  .cta{justify-content:center;margin-top:18px}
  .cl-logo{width:170px;height:88px;padding:8px 10px}
  .mq-track{gap:16px}
- input,select,textarea{font-size:16px}
- .btn{min-height:44px}
+ input,select,textarea{font-size:14px;padding:8px 10px}
+ .btn{min-height:42px}
  .asm-note{left:16px;right:16px;bottom:18px}
+ .qmodal-bg{padding:8px!important;overflow-y:auto!important;overflow-x:hidden!important}
+ .qmodal{width:calc(100vw - 16px)!important;max-width:340px!important;max-height:86dvh!important;overflow-y:auto!important;overflow-x:hidden!important;padding:14px 12px!important;margin:auto!important;border-radius:10px}
+ .qmodal h3,.qmodal h2,.qmodal label,.qmodal span,.qmodal p{overflow-wrap:anywhere!important;word-break:break-word!important}
+ .qmodal h3,.qmodal h2{font-size:16px!important;line-height:1.25!important;padding-right:30px!important}
+ .qmodal form{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%!important;max-width:100%!important}
+ .qmodal label,.qmodal input,.qmodal select,.qmodal textarea,.qmodal button{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ .qmodal label{font-size:12px!important;gap:3px!important}
+ .qmodal input,.qmodal select,.qmodal textarea{padding:8px 10px!important;font-size:13.5px!important}
+ .qmodal textarea{min-height:52px!important}
+ .qmodal .btn{padding:10px 14px!important;min-height:40px!important;font-size:13.5px!important;justify-content:center!important}
+ .qmodal-x{top:10px!important;right:10px!important;width:28px!important;height:28px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.hl>*{opacity:1;transform:none}html{scroll-behavior:auto}.curve,.ind path,.ind line,.ind circle{stroke-dashoffset:0}#scene3d{opacity:1}.reticle::after{animation:none}}
 #scene3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;transition:opacity .35s ease}
+#scene3d.is-hidden{opacity:0!important;visibility:hidden!important;pointer-events:none!important;display:none!important}
 .reticle{width:min(360px,78vw);aspect-ratio:1;border-radius:50%;border:1px dashed var(--line);background:radial-gradient(circle,rgba(232,72,12,.09) 0%,rgba(10,15,31,.04) 48%,transparent 70%);position:relative;pointer-events:none}
 .reticle::before{content:"";position:absolute;inset:28px;border-radius:50%;border:1px solid var(--line);opacity:.7}
 .reticle::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(232,72,12,.18);animation:spinR 24s linear infinite}
