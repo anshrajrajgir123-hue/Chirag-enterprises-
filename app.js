@@ -15,13 +15,13 @@ const publicDir = path.join(__dirname, 'public');
 
 app.set('trust proxy', 1);
 
-// 1. Production HTTPS & canonical www redirect (skip in non-production)
+// 1. Production HTTPS & canonical host redirect (skip in non-production)
 app.use((req, res, next) => {
   if (process.env.NODE_ENV !== 'production') return next();
 
   const host = (req.headers.host || '').split(':')[0];
   const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
-  const preferredHost = (process.env.PREFERRED_HOST || 'www.chiragenterprises.com')
+  const preferredHost = (process.env.PREFERRED_HOST || 'chiragent.in')
     .replace(/^https?:\/\//, '')
     .replace(/\/.*$/, '');
 
@@ -42,7 +42,7 @@ app.use(compression());
 
 // 3. Strict CORS configuration
 const allowedOrigins = (
-  process.env.ALLOWED_ORIGINS || 'http://127.0.0.1:3000,http://localhost:3000'
+  process.env.ALLOWED_ORIGINS || 'http://127.0.0.1:3000,http://localhost:3000,https://chiragent.in,https://www.chiragent.in'
 )
   .split(',')
   .map((origin) => origin.trim())
@@ -127,15 +127,21 @@ if (process.env.MONGO_URI) {
   console.log('MONGO_URI not set yet in .env — running without database save');
 }
 
-// 7. Static files & page routes
+// 7. Static files & page routes (no-store for HTML so updates show immediately)
+const noStoreHtml = (res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+};
+
 app.use(
   express.static(publicDir, {
     etag: true,
     setHeaders(res, filePath) {
       if (filePath.endsWith('.html')) {
-        res.setHeader('Cache-Control', 'no-cache');
-      } else if (process.env.NODE_ENV === 'production') {
-        res.setHeader('Cache-Control', 'public, max-age=604800');
+        noStoreHtml(res);
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
       }
     }
   })
@@ -162,6 +168,7 @@ const pages = [
 
 for (const [route, file] of pages) {
   app.get(route, (req, res) => {
+    noStoreHtml(res);
     res.sendFile(path.join(publicDir, file));
   });
 }
@@ -225,6 +232,7 @@ app.post(
 
 // 9. 404 fallback & centralized error handler
 app.use((req, res) => {
+  noStoreHtml(res);
   res.status(404).sendFile(path.join(publicDir, 'index.html'));
 });
 
