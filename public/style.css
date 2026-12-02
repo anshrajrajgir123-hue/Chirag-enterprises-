@@ -323,3 +323,59 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
 .dn{position:absolute;right:32px;bottom:28px;font:600 12.5px var(--mo);color:#C2410C;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;z-index:3}
 .dn.on{opacity:1;transform:none}
 @media(max-width:720px){.asm-note{left:16px;bottom:48px}.dn{left:16px;right:auto;bottom:18px}}
+/* Phone modal fit + 3D coupler visibility on mobile (chiragent.in) */
+@media (max-width: 640px) {
+  .qmodal-bg {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
+
+  .qmodal {
+    position: relative !important;
+    width: 100% !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    margin: 0 auto !important;
+    padding: 16px 14px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .qmodal-x {
+    top: 10px !important;
+    right: 10px !important;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 14px !important;
+  }
+
+  .qmodal h3,
+  .qmodal label,
+  .qmodal input,
+  .qmodal select,
+  .qmodal textarea,
+  .qmodal .btn {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #scene3d {
+    display: block !important;
+    opacity: 1 !important;
+    z-index: 2 !important;
+  }
+
+  #scene3d.is-hidden {
+    display: none !important;
+    opacity: 0 !important;
+  }
+}
