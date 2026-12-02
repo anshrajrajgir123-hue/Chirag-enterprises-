@@ -362,3 +362,39 @@ footer.in .fg>div:nth-child(4){transition-delay:.24s}
     height: 150vh !important;
   }
 }
+/* Mobile Header & 3-Line Hamburger Click Fix */
+header, nav, .navbar {
+  position: relative;
+  z-index: 9999 !important;
+}
+
+.menu-toggle, .hamburger, #menu-btn, #mobile-menu-btn, [data-menu-toggle] {
+  position: relative;
+  z-index: 10001 !important;
+  cursor: pointer;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+/* 3D Canvas ko click block karne se rokne ke liye */
+canvas {
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .nav-links.active,
+  .nav-menu.active,
+  .mobile-menu.active,
+  nav ul.open,
+  nav ul.active {
+    display: flex !important;
+    flex-direction: column;
+    position: fixed;
+    top: 65px;
+    left: 0;
+    width: 100%;
+    background: #0f172a;
+    z-index: 10000 !important;
+    padding: 20px;
+  }
+}

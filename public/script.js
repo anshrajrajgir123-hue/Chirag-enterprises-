@@ -732,3 +732,33 @@ if(form){
  addEventListener("keydown",function(e){if(e.key==="Escape"&&bg.classList.contains("open"))closeDoc();});
 })();
 })();
+document.addEventListener('DOMContentLoaded', () => {
+  const toggleBtn = document.querySelector(
+    '#menu-btn, #mobile-menu-btn, .menu-toggle, .hamburger, .nav-toggle, button[aria-label*="menu" i]'
+  );
+  const navMenu = document.querySelector(
+    '#nav-links, #mobile-menu, .nav-links, .nav-menu, .mobile-menu, header nav ul'
+  );
+
+  if (toggleBtn && navMenu) {
+    // Purane duplicate listeners hatane ke liye clone replace
+    const freshBtn = toggleBtn.cloneNode(true);
+    toggleBtn.parentNode.replaceChild(freshBtn, toggleBtn);
+
+    freshBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      navMenu.classList.toggle('active');
+      navMenu.classList.toggle('open');
+      freshBtn.classList.toggle('active');
+    });
+
+    // Kisi link par click karne par menu band ho jaye
+    navMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('active', 'open');
+        freshBtn.classList.remove('active');
+      });
+    });
+  }
+});

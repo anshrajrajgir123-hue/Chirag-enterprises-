@@ -14,6 +14,44 @@ const hostBind = process.env.HOST || '0.0.0.0';
 const publicDir = path.join(__dirname, 'public');
 
 app.set('trust proxy', 1);
+app.set('trust proxy', 1);
+
+// 1. Canonical Host & HTTPS Redirect (Works even if NODE_ENV is not set)
+app.use((req, res, next) => {
+  const host = (req.headers.host || '').split(':')[0];
+  const isLocal = host === 'localhost' || host === '127.0.0.1';
+  if (isLocal) return next();
+
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const preferredHost = (process.env.PREFERRED_HOST || 'chiragent.in')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/.*$/, '');
+
+  if (host !== preferredHost || !isHttps) {
+    return res.redirect(301, `https://${preferredHost}${req.originalUrl}`);
+  }
+  next();
+});
+
+// 2. Serve sitemap.xml directly with proper XML headers
+app.get('/sitemap.xml', (req, res) => {
+  const rootSitemap = path.join(__dirname, 'sitemap.xml');
+  const publicSitemap = path.join(publicDir, 'sitemap.xml');
+  const filePath = fs.existsSync(rootSitemap) ? rootSitemap : publicSitemap;
+
+  if (fs.existsSync(filePath)) {
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.sendFile(filePath);
+  }
+  return res.status(404).send('Sitemap not found');
+});
+
+// 3. Serve robots.txt cleanly
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain');
+  res.send(`User-agent: *\nAllow: /\nSitemap: https://chiragent.in/sitemap.xml`);
+});
 
 // 1. Production HTTPS & canonical host redirect (skip in non-production)
 app.use((req, res, next) => {
