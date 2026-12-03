@@ -2808,3 +2808,110 @@ header#hd .nav ul a::after {
   content: none !important;
   display: none !important;
 }
+/* ==========================================================================
+   Last-Override Dark Mode (Desktop + Phone) for Header, Logo & Nav Dots
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) header,
+  :root:not([data-theme="light"]) header#hd {
+    background: #121215 !important;
+    border-bottom-color: #3F3F46 !important;
+    color: #F5F5F4 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .logo,
+  :root:not([data-theme="light"]) header#hd .logo span,
+  :root:not([data-theme="light"]) header#hd .logo span em,
+  :root:not([data-theme="light"]) header#hd .ce-wordmark span {
+    color: #F5F5F4 !important;
+    -webkit-text-fill-color: #F5F5F4 !important;
+    opacity: 1 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .nav ul a,
+  :root:not([data-theme="light"]) header#hd .nav ul a.on {
+    color: #F5F5F4 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .nav ul a.on {
+    background: rgba(245, 245, 244, 0.16) !important;
+  }
+  :root:not([data-theme="light"]) header#hd .mob-call,
+  :root:not([data-theme="light"]) header#hd .menu {
+    color: #F5F5F4 !important;
+    background: #27272A !important;
+    border-color: #52525B !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  :root:not([data-theme="light"]) header#hd .mob-call svg,
+  :root:not([data-theme="light"]) header#hd .menu svg {
+    stroke: #F5F5F4 !important;
+    color: #F5F5F4 !important;
+  }
+}
+
+:root[data-theme="dark"] header,
+:root[data-theme="dark"] header#hd {
+  background: #121215 !important;
+  border-bottom-color: #3F3F46 !important;
+  color: #F5F5F4 !important;
+}
+
+:root[data-theme="dark"] header#hd .logo,
+:root[data-theme="dark"] header#hd .logo span,
+:root[data-theme="dark"] header#hd .logo span em,
+:root[data-theme="dark"] header#hd .ce-wordmark span {
+  color: #F5F5F4 !important;
+  -webkit-text-fill-color: #F5F5F4 !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme="dark"] header#hd .nav ul a,
+:root[data-theme="dark"] header#hd .nav ul a.on {
+  color: #F5F5F4 !important;
+}
+
+:root[data-theme="dark"] header#hd .nav ul a.on {
+  background: rgba(245, 245, 244, 0.16) !important;
+}
+
+:root[data-theme="dark"] header#hd .mob-call,
+:root[data-theme="dark"] header#hd .menu {
+  color: #F5F5F4 !important;
+  background: #27272A !important;
+  border-color: #52525B !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+:root[data-theme="dark"] header#hd .mob-call svg,
+:root[data-theme="dark"] header#hd .menu svg {
+  stroke: #F5F5F4 !important;
+  color: #F5F5F4 !important;
+}
+
+@media (max-width: 940px) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) header,
+    :root:not([data-theme="light"]) header#hd {
+      background: #121215 !important;
+    }
+  }
+  :root[data-theme="dark"] header,
+  :root[data-theme="dark"] header#hd {
+    background: #121215 !important;
+  }
+}
+
+header#hd .nav ul,
+header#hd .nav ul li {
+  list-style: none !important;
+  list-style-type: none !important;
+}
+
+header#hd .nav ul li::before,
+header#hd .nav ul li::after,
+header#hd .nav ul a::before,
+header#hd .nav ul a::after {
+  content: none !important;
+  display: none !important;
+}
