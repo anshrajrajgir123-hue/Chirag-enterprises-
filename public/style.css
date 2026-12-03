@@ -13,8 +13,8 @@
   --line: #E4E4E7;
   --card: #FFFFFF;
   --ln2: #3F3F46;
-  --hd-bg: rgba(245, 245, 244, 0.95);
-  --hd-mob: rgba(255, 255, 255, 0.97);
+  --hd-bg: #FFFFFF;
+  --hd-mob: #FFFFFF;
   --pill-bg: rgba(24, 24, 27, 0.07);
   --seal-bg: rgba(255, 255, 255, 0.78);
   --mo: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -33,9 +33,9 @@
     --line: #3F3F46;
     --card: #27272A;
     --navy: #18181B;
-    --hd-bg: rgba(18, 18, 21, 0.94);
-    --hd-mob: rgba(18, 18, 21, 0.97);
-    --pill-bg: rgba(245, 245, 244, 0.12);
+    --hd-bg: #FFFFFF;
+    --hd-mob: #FFFFFF;
+    --pill-bg: rgba(24, 24, 27, 0.08);
     --seal-bg: rgba(39, 39, 42, 0.86);
     color-scheme: dark;
   }
@@ -49,9 +49,9 @@
   --line: #3F3F46;
   --card: #27272A;
   --navy: #18181B;
-  --hd-bg: rgba(18, 18, 21, 0.94);
-  --hd-mob: rgba(18, 18, 21, 0.97);
-  --pill-bg: rgba(245, 245, 244, 0.12);
+  --hd-bg: #FFFFFF;
+  --hd-mob: #FFFFFF;
+  --pill-bg: rgba(24, 24, 27, 0.08);
   --seal-bg: rgba(39, 39, 42, 0.86);
   color-scheme: dark;
 }
@@ -121,24 +121,25 @@ a {
 }
 
 /* ==========================================================================
-   Header & Navigation
+   Header & Navigation (Always White in Light & Dark Mode)
    ========================================================================== */
 
-header {
+header,
+header#hd {
   position: sticky;
   top: 0;
   z-index: 999;
-  background: var(--hd-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border-bottom: 1px solid #E4E4E7 !important;
   transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-header.s {
-  border-color: var(--line);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+header.s,
+header#hd.s {
+  border-color: #E4E4E7 !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
 }
 
 .nav {
@@ -156,9 +157,12 @@ header.s {
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  color: var(--ink);
   flex-shrink: 0 !important;
   text-decoration: none !important;
+}
+
+header#hd .logo {
+  color: #111827 !important;
 }
 
 .logo img,
@@ -173,6 +177,7 @@ header.s {
   padding: 0;
   border: none;
   box-shadow: none;
+  mix-blend-mode: normal !important;
 }
 
 .ce-wordmark {
@@ -194,8 +199,8 @@ header.s {
   font-size: 18px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
-  color: var(--ink) !important;
-  -webkit-text-fill-color: var(--ink) !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
   opacity: 1 !important;
   white-space: nowrap !important;
 }
@@ -205,31 +210,10 @@ header.s {
   -webkit-text-fill-color: #FFFFFF !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .logo img,
-  :root:not([data-theme="light"]) .ft-brand img,
-  :root:not([data-theme="light"]) .ft-brand-lockup img {
-    mix-blend-mode: lighten !important;
-  }
-  :root:not([data-theme="light"]) .ce-wordmark span,
-  :root:not([data-theme="light"]) #hd .logo span,
-  :root:not([data-theme="light"]) #hd .logo span em {
-    color: #F5F5F4 !important;
-    -webkit-text-fill-color: #F5F5F4 !important;
-  }
-}
-
-:root[data-theme="dark"] .logo img,
-:root[data-theme="dark"] .ft-brand img,
-:root[data-theme="dark"] .ft-brand-lockup img {
-  mix-blend-mode: lighten !important;
-}
-
-:root[data-theme="dark"] .ce-wordmark span,
-:root[data-theme="dark"] #hd .logo span,
-:root[data-theme="dark"] #hd .logo span em {
-  color: #F5F5F4 !important;
-  -webkit-text-fill-color: #F5F5F4 !important;
+.ft-brand-lockup img {
+  background: #FFFFFF !important;
+  padding: 3px !important;
+  border-radius: 6px !important;
 }
 
 .nav ul {
@@ -243,7 +227,7 @@ header.s {
   padding: 0;
   font-size: 14px;
   font-weight: 500;
-  color: var(--ink);
+  color: #111827 !important;
 }
 
 .nav ul li {
@@ -259,14 +243,14 @@ header.s {
   display: none !important;
 }
 
-.nav ul a {
+header#hd .nav ul a {
   position: relative;
   display: inline-block;
   padding: 8px 13px;
   border-radius: 99px;
   z-index: 1;
-  color: var(--ink);
-  transition: color 0.25s;
+  color: #111827 !important;
+  transition: color 0.25s, background 0.25s;
   white-space: nowrap;
 }
 
@@ -275,10 +259,14 @@ header.s {
   flex-shrink: 0;
 }
 
-.nav ul a:hover,
-.nav ul a.on {
-  color: var(--ink);
+header#hd .nav ul a:hover,
+header#hd .nav ul a.on {
+  color: #111827 !important;
   font-weight: 700;
+}
+
+header#hd .nav ul a.on {
+  background: rgba(24, 24, 27, 0.08) !important;
 }
 
 .nav-pill {
@@ -287,7 +275,7 @@ header.s {
   left: 0;
   height: 100%;
   border-radius: 99px;
-  background: var(--pill-bg);
+  background: rgba(24, 24, 27, 0.08);
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
   pointer-events: none;
   z-index: 0;
@@ -302,11 +290,11 @@ header.s {
   top: 100%;
   left: 0;
   min-width: 210px;
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: #FFFFFF !important;
+  border: 1px solid #E4E4E7 !important;
   border-radius: 10px;
   padding: 6px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
   opacity: 0;
   transform: translateY(8px);
   pointer-events: none;
@@ -321,18 +309,18 @@ header.s {
   pointer-events: auto;
 }
 
-.nav-drop a {
+header#hd .nav-drop a {
   display: block !important;
   padding: 9px 12px !important;
   border-radius: 7px !important;
   font-size: 13.5px;
-  color: var(--ink);
+  color: #111827 !important;
   white-space: nowrap;
 }
 
-.nav-drop a:hover {
-  background: var(--bg2);
-  color: var(--acc);
+header#hd .nav-drop a:hover {
+  background: #F4F4F5 !important;
+  color: #B91C1C !important;
 }
 
 .mob-call,
@@ -400,6 +388,7 @@ header.s {
   font-size: clamp(32px, 4.4vw, 52px);
   font-weight: 800;
   margin: 0 0 12px;
+  color: #FFFFFF;
 }
 
 .page-hero h1 em {
@@ -474,12 +463,12 @@ header.s {
 .menu {
   display: none;
   margin-left: auto;
-  background: var(--bg2);
-  border: 1px solid var(--line);
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 24, 39, 0.22);
   border-radius: 8px;
   width: 42px;
   height: 42px;
-  color: var(--ink);
+  color: #111827;
   font-size: 20px;
   cursor: pointer;
   position: relative;
@@ -521,6 +510,7 @@ h1 {
   font-size: clamp(38px, 5.2vw, 64px);
   font-weight: 800;
   margin: 14px 0 20px;
+  color: var(--ink);
 }
 
 h1 em {
@@ -2263,23 +2253,24 @@ footer.in .fg > div:nth-child(4) {
 }
 
 @media (max-width: 940px) {
-  header {
-    background: var(--hd-mob);
-    border-bottom: 1px solid var(--line);
+  header,
+  header#hd {
+    background: #FFFFFF !important;
+    border-bottom: 1px solid #E4E4E7 !important;
     z-index: 999;
   }
   .nav {
     gap: 8px;
     height: 72px;
   }
-  .logo {
+  header#hd .logo {
     font-size: clamp(15.5px, 4.4vw, 20px);
     gap: 9px;
     margin-right: 0;
     flex: 1 1 auto;
     min-width: 0;
     white-space: nowrap;
-    color: var(--ink);
+    color: #111827 !important;
   }
   .logo img {
     width: auto !important;
@@ -2292,17 +2283,17 @@ footer.in .fg > div:nth-child(4) {
   .nav > .btn {
     display: none;
   }
-  .mob-call,
-  .menu {
+  header#hd .mob-call,
+  header#hd .menu {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--bg2);
-    color: var(--ink);
+    border: 1px solid rgba(17, 24, 39, 0.22) !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
     flex-shrink: 0;
     padding: 0;
     cursor: pointer;
@@ -2312,11 +2303,13 @@ footer.in .fg > div:nth-child(4) {
     touch-action: manipulation;
     transition: border-color 0.2s, background 0.2s, color 0.2s;
   }
-  .mob-call svg {
+  header#hd .mob-call svg,
+  header#hd .menu svg {
     width: 18px;
     height: 18px;
     display: block;
-    stroke: currentColor;
+    stroke: #111827 !important;
+    color: #111827 !important;
   }
   .mob-call:active,
   .menu:active {
@@ -2347,7 +2340,7 @@ footer.in .fg > div:nth-child(4) {
   .mob-wa:active {
     transform: scale(0.94);
   }
-  .nav.open ul {
+  header#hd .nav.open ul {
     display: flex !important;
     position: fixed;
     top: calc(72px + env(safe-area-inset-top, 0px));
@@ -2355,17 +2348,17 @@ footer.in .fg > div:nth-child(4) {
     right: 0;
     flex-direction: column;
     gap: 4px;
-    background: var(--card);
-    color: var(--ink);
+    background: #FFFFFF !important;
+    color: #111827 !important;
     padding: 16px 20px 24px;
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    border-bottom: 1px solid #E4E4E7 !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
     z-index: 1002;
   }
-  .nav.open ul a {
+  header#hd .nav.open ul a {
     display: block;
     padding: 10px 14px;
-    color: var(--ink);
+    color: #111827 !important;
   }
   header .nav.open li.has-drop > .nav-drop,
   .nav.open li.has-drop:hover > .nav-drop,
@@ -2388,7 +2381,7 @@ footer.in .fg > div:nth-child(4) {
     border: none !important;
     border-left: 2px solid var(--acc) !important;
     border-radius: 0 8px 8px 0 !important;
-    background: var(--bg2) !important;
+    background: #F4F4F5 !important;
     margin: 4px 0 8px 10px !important;
     padding: 6px 8px !important;
   }
@@ -2708,6 +2701,10 @@ footer.in .fg > div:nth-child(4) {
   }
 }
 
+/* ==========================================================================
+   Dark Mode Page & Component Rules (Header Remains White)
+   ========================================================================== */
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .hero-top-seals {
     background: #27272A !important;
@@ -2792,126 +2789,4 @@ footer.in .fg > div:nth-child(4) {
   background: #27272A !important;
   color: #F5F5F4 !important;
   border-color: #52525B !important;
-}
-
-/* Remove dots between header navigation links across desktop & mobile dark/light modes */
-header#hd .nav ul,
-header#hd .nav ul li {
-  list-style: none !important;
-  list-style-type: none !important;
-}
-
-header#hd .nav ul li::before,
-header#hd .nav ul li::after,
-header#hd .nav ul a::before,
-header#hd .nav ul a::after {
-  content: none !important;
-  display: none !important;
-}
-/* ==========================================================================
-   Last-Override Dark Mode (Desktop + Phone) for Header, Logo & Nav Dots
-   ========================================================================== */
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) header,
-  :root:not([data-theme="light"]) header#hd {
-    background: #121215 !important;
-    border-bottom-color: #3F3F46 !important;
-    color: #F5F5F4 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .logo,
-  :root:not([data-theme="light"]) header#hd .logo span,
-  :root:not([data-theme="light"]) header#hd .logo span em,
-  :root:not([data-theme="light"]) header#hd .ce-wordmark span {
-    color: #F5F5F4 !important;
-    -webkit-text-fill-color: #F5F5F4 !important;
-    opacity: 1 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .nav ul a,
-  :root:not([data-theme="light"]) header#hd .nav ul a.on {
-    color: #F5F5F4 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .nav ul a.on {
-    background: rgba(245, 245, 244, 0.16) !important;
-  }
-  :root:not([data-theme="light"]) header#hd .mob-call,
-  :root:not([data-theme="light"]) header#hd .menu {
-    color: #F5F5F4 !important;
-    background: #27272A !important;
-    border-color: #52525B !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-  :root:not([data-theme="light"]) header#hd .mob-call svg,
-  :root:not([data-theme="light"]) header#hd .menu svg {
-    stroke: #F5F5F4 !important;
-    color: #F5F5F4 !important;
-  }
-}
-
-:root[data-theme="dark"] header,
-:root[data-theme="dark"] header#hd {
-  background: #121215 !important;
-  border-bottom-color: #3F3F46 !important;
-  color: #F5F5F4 !important;
-}
-
-:root[data-theme="dark"] header#hd .logo,
-:root[data-theme="dark"] header#hd .logo span,
-:root[data-theme="dark"] header#hd .logo span em,
-:root[data-theme="dark"] header#hd .ce-wordmark span {
-  color: #F5F5F4 !important;
-  -webkit-text-fill-color: #F5F5F4 !important;
-  opacity: 1 !important;
-}
-
-:root[data-theme="dark"] header#hd .nav ul a,
-:root[data-theme="dark"] header#hd .nav ul a.on {
-  color: #F5F5F4 !important;
-}
-
-:root[data-theme="dark"] header#hd .nav ul a.on {
-  background: rgba(245, 245, 244, 0.16) !important;
-}
-
-:root[data-theme="dark"] header#hd .mob-call,
-:root[data-theme="dark"] header#hd .menu {
-  color: #F5F5F4 !important;
-  background: #27272A !important;
-  border-color: #52525B !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-:root[data-theme="dark"] header#hd .mob-call svg,
-:root[data-theme="dark"] header#hd .menu svg {
-  stroke: #F5F5F4 !important;
-  color: #F5F5F4 !important;
-}
-
-@media (max-width: 940px) {
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) header,
-    :root:not([data-theme="light"]) header#hd {
-      background: #121215 !important;
-    }
-  }
-  :root[data-theme="dark"] header,
-  :root[data-theme="dark"] header#hd {
-    background: #121215 !important;
-  }
-}
-
-header#hd .nav ul,
-header#hd .nav ul li {
-  list-style: none !important;
-  list-style-type: none !important;
-}
-
-header#hd .nav ul li::before,
-header#hd .nav ul li::after,
-header#hd .nav ul a::before,
-header#hd .nav ul a::after {
-  content: none !important;
-  display: none !important;
 }
