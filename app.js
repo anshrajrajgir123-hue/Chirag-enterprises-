@@ -299,16 +299,53 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Explicit /logo.jpg handler — never cached, always reads fresh from disk
+app.get('/logo.jpg', (req, res) => {
+  const candidates = [
+    path.join(publicDir, 'logo.jpg'),
+    path.join(__dirname, 'logo.jpg'),
+    path.join(publicDir, 'images', 'logo.jpg'),
+    path.join(__dirname, 'images', 'logo.jpg')
+  ];
+
+  const found = candidates.find(
+    (p) => fs.existsSync(p) && fs.statSync(p).isFile()
+  );
+
+  if (!found) {
+    return res.status(404).send('logo.jpg not found');
+  }
+
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.setHeader('Surrogate-Control', 'no-store');
+  res.type('image/jpeg');
+  return res.sendFile(found);
+});
+
+// Debug route to verify exact logo file & size on live server
 app.get('/api/version', (req, res) => {
-  const logoPath = path.join(publicDir, 'logo.jpg');
-  const cssPath = path.join(publicDir, 'style.css');
-  res.status(200).json({
+  const candidates = [
+    path.join(publicDir, 'logo.jpg'),
+    path.join(__dirname, 'logo.jpg'),
+    path.join(publicDir, 'images', 'logo.jpg'),
+    path.join(__dirname, 'images', 'logo.jpg')
+  ];
+
+  const found = candidates.find(
+    (p) => fs.existsSync(p) && fs.statSync(p).isFile()
+  );
+
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  return res.status(200).json({
     ok: true,
     startedAt,
+    __dirname,
     publicDir,
-    logoExists: fs.existsSync(logoPath),
-    logoMtime: fs.existsSync(logoPath) ? fs.statSync(logoPath).mtime : null,
-    cssMtime: fs.existsSync(cssPath) ? fs.statSync(cssPath).mtime : null
+    servedLogoPath: found || null,
+    servedLogoBytes: found ? fs.statSync(found).size : 0,
+    servedLogoMtime: found ? fs.statSync(found).mtime : null
   });
 });
 
