@@ -149,47 +149,88 @@ header.s {
 }
 
 .logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-size: clamp(18px, 1.7vw, 22px);
+  font-size: clamp(16px, 1.6vw, 20px);
   letter-spacing: -0.02em;
   white-space: nowrap;
   color: var(--ink);
 }
 
 .logo img {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  border-radius: 7px;
+  border-radius: 0;
   display: block;
   flex-shrink: 0;
-  background: #FFFFFF;
-  padding: 2px;
-  border: 1px solid var(--line);
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
 }
 
-.logo span,
-.ft-brand span {
-  white-space: nowrap;
-  color: inherit;
+.ce-wordmark {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  line-height: 1.05 !important;
+  gap: 2px !important;
+  white-space: nowrap !important;
 }
 
-.logo em {
-  font-style: normal;
-  color: #B91C1C;
+.ce-wordmark span {
+  display: block !important;
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+.ce-wordmark span:first-child {
+  font-size: 16px !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important;
+}
+
+.ce-wordmark span:last-child {
+  font-size: 11px !important;
+  letter-spacing: 0.1em !important;
+  color: #B91C1C !important;
+  -webkit-text-fill-color: #B91C1C !important;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .logo em {
-    color: #EF4444;
+  :root:not([data-theme="light"]) .logo img,
+  :root:not([data-theme="light"]) .ft-brand img {
+    mix-blend-mode: lighten !important;
+  }
+  :root:not([data-theme="light"]) .ce-wordmark span:first-child {
+    color: #F5F5F4 !important;
+    -webkit-text-fill-color: #F5F5F4 !important;
+  }
+  :root:not([data-theme="light"]) .ce-wordmark span:last-child {
+    color: #EF4444 !important;
+    -webkit-text-fill-color: #EF4444 !important;
   }
 }
 
-:root[data-theme="dark"] .logo em {
-  color: #EF4444;
+:root[data-theme="dark"] .logo img,
+:root[data-theme="dark"] .ft-brand img {
+  mix-blend-mode: lighten !important;
+}
+
+:root[data-theme="dark"] .ce-wordmark span:first-child {
+  color: #F5F5F4 !important;
+  -webkit-text-fill-color: #F5F5F4 !important;
+}
+
+:root[data-theme="dark"] .ce-wordmark span:last-child {
+  color: #EF4444 !important;
+  -webkit-text-fill-color: #EF4444 !important;
 }
 
 .nav ul {
@@ -202,6 +243,14 @@ header.s {
   font-size: 14px;
   font-weight: 500;
   color: var(--ink);
+}
+
+.nav ul li::before,
+.nav ul li::after,
+.nav ul a::before,
+.nav ul a::after {
+  content: none !important;
+  display: none !important;
 }
 
 .nav ul a {
@@ -1467,19 +1516,21 @@ footer.in .fg > div:nth-child(4) {
 }
 
 .ft-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
 }
 
 .ft-brand img {
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
+  width: 38px;
+  height: 38px;
+  border-radius: 0;
   object-fit: contain;
-  background: #FFFFFF;
-  padding: 2px;
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
 }
 
 .ft-brand span {
@@ -2175,7 +2226,7 @@ footer.in .fg > div:nth-child(4) {
 }
 
 /* ==========================================================================
-   Responsive Media Queries
+   Responsive & Dark Mode Overrides
    ========================================================================== */
 
 @media (min-width: 941px) and (min-aspect-ratio: 1/1) {
@@ -2234,7 +2285,6 @@ footer.in .fg > div:nth-child(4) {
   .logo img {
     width: 38px;
     height: 38px;
-    padding: 2px;
   }
   .nav ul,
   .nav > .btn {
@@ -2656,208 +2706,20 @@ footer.in .fg > div:nth-child(4) {
   }
 }
 
-/* ==========================================================================
-   Permanent Mobile & Laptop Dark-Mode Header Contrast Fix
-   ========================================================================== */
-
-header#hd {
-  background: rgba(255, 255, 255, 0.97) !important;
-  border-bottom: 1px solid #E4E4E7 !important;
-}
-
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) header#hd {
-    background: rgba(18, 18, 21, 0.97) !important;
-    border-bottom: 1px solid #3F3F46 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .logo,
-  :root:not([data-theme="light"]) header#hd .logo span,
-  :root:not([data-theme="light"]) header#hd .nav ul a {
-    color: #F5F5F4 !important;
-    -webkit-text-fill-color: #F5F5F4 !important;
-    opacity: 1 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .logo em {
-    color: #EF4444 !important;
-    -webkit-text-fill-color: #EF4444 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .mob-call,
-  :root:not([data-theme="light"]) header#hd .menu {
-    color: #F5F5F4 !important;
-    background: #27272A !important;
-    border: 1px solid #52525B !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-  :root:not([data-theme="light"]) header#hd .mob-call svg,
-  :root:not([data-theme="light"]) header#hd .menu svg {
-    stroke: #F5F5F4 !important;
-    color: #F5F5F4 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .nav.open ul {
-    background: #18181B !important;
-    border-bottom: 1px solid #3F3F46 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .nav.open ul a {
-    color: #F5F5F4 !important;
-  }
-  :root:not([data-theme="light"]) header#hd .nav.open li.has-drop.open > .nav-drop {
-    background: #27272A !important;
-  }
-}
-
-:root[data-theme="dark"] header#hd {
-  background: rgba(18, 18, 21, 0.97) !important;
-  border-bottom: 1px solid #3F3F46 !important;
-}
-
-:root[data-theme="dark"] header#hd .logo,
-:root[data-theme="dark"] header#hd .logo span,
-:root[data-theme="dark"] header#hd .nav ul a {
-  color: #F5F5F4 !important;
-  -webkit-text-fill-color: #F5F5F4 !important;
-  opacity: 1 !important;
-}
-
-:root[data-theme="dark"] header#hd .logo em {
-  color: #EF4444 !important;
-  -webkit-text-fill-color: #EF4444 !important;
-}
-
-:root[data-theme="dark"] header#hd .mob-call,
-:root[data-theme="dark"] header#hd .menu {
-  color: #F5F5F4 !important;
-  background: #27272A !important;
-  border: 1px solid #52525B !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-:root[data-theme="dark"] header#hd .mob-call svg,
-:root[data-theme="dark"] header#hd .menu svg {
-  stroke: #F5F5F4 !important;
-  color: #F5F5F4 !important;
-}
-
-:root[data-theme="dark"] header#hd .nav.open ul {
-  background: #18181B !important;
-  border-bottom: 1px solid #3F3F46 !important;
-}
-
-:root[data-theme="dark"] header#hd .nav.open ul a {
-  color: #F5F5F4 !important;
-}
-
-:root[data-theme="dark"] header#hd .nav.open li.has-drop.open > .nav-drop {
-  background: #27272A !important;
-}
-
-:root:not([data-theme="dark"]) header#hd .logo,
-:root:not([data-theme="dark"]) header#hd .logo span,
-:root:not([data-theme="dark"]) header#hd .nav ul a {
-  color: #111827;
-  -webkit-text-fill-color: #111827;
-  opacity: 1;
-}
-
-:root:not([data-theme="dark"]) header#hd .logo em {
-  color: #B91C1C;
-  -webkit-text-fill-color: #B91C1C;
-}
-
-:root:not([data-theme="dark"]) header#hd .mob-call,
-:root:not([data-theme="dark"]) header#hd .menu {
-  color: #111827;
-  background: #F4F4F5;
-  border: 1px solid rgba(17, 24, 39, 0.25);
-  opacity: 1;
-  visibility: visible;
-}
-
-:root:not([data-theme="dark"]) header#hd .mob-call svg,
-:root:not([data-theme="dark"]) header#hd .menu svg {
-  stroke: #111827;
-  color: #111827;
-}
-/* ==========================================================================
-   Complete Dark-Mode Contrast & Surface Fix (Header, Seals, Cards, Forms)
-   ========================================================================== */
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-  }
-
-  :root:not([data-theme="light"]) body {
-    background: #121215 !important;
-    color: #F5F5F4 !important;
-  }
-
-  :root:not([data-theme="light"]) header#hd,
-  :root:not([data-theme="light"]) header#hd .nav,
-  :root:not([data-theme="light"]) header#hd .nav ul {
-    background: #18181B !important;
-    color: #F5F5F4 !important;
-    border-color: #3F3F46 !important;
-  }
-
-  :root:not([data-theme="light"]) header#hd .logo,
-  :root:not([data-theme="light"]) header#hd .logo span,
-  :root:not([data-theme="light"]) header#hd .nav ul a {
-    color: #F5F5F4 !important;
-    -webkit-text-fill-color: #F5F5F4 !important;
-    opacity: 1 !important;
-  }
-
-  :root:not([data-theme="light"]) header#hd .logo em {
-    color: #EF4444 !important;
-    -webkit-text-fill-color: #EF4444 !important;
-  }
-
-  :root:not([data-theme="light"]) header#hd .nav ul a:hover,
-  :root:not([data-theme="light"]) header#hd .nav ul a.on {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.14) !important;
-  }
-
-  :root:not([data-theme="light"]) header#hd .nav-pill {
-    background: rgba(255, 255, 255, 0.14) !important;
-  }
-
-  :root:not([data-theme="light"]) header#hd .mob-call,
-  :root:not([data-theme="light"]) header#hd .menu {
-    color: #F5F5F4 !important;
-    background: #27272A !important;
-    border: 1px solid #52525B !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-
-  :root:not([data-theme="light"]) header#hd .mob-call svg,
-  :root:not([data-theme="light"]) header#hd .menu svg {
-    stroke: #F5F5F4 !important;
-    color: #F5F5F4 !important;
-  }
-
   :root:not([data-theme="light"]) .hero-top-seals {
     background: #27272A !important;
-    border: 1px solid #52525B !important;
+    border-color: #52525B !important;
     backdrop-filter: none !important;
   }
-
   :root:not([data-theme="light"]) .seal-tag strong {
     color: #F87171 !important;
-    -webkit-text-fill-color: #F87171 !important;
   }
-
   :root:not([data-theme="light"]) .seal-tag small,
   :root:not([data-theme="light"]) .iso-mark span,
   :root:not([data-theme="light"]) .iso-mark small {
     color: #E4E4E7 !important;
-    -webkit-text-fill-color: #E4E4E7 !important;
   }
-
   :root:not([data-theme="light"]) .card,
   :root:not([data-theme="light"]) form,
   :root:not([data-theme="light"]) .qmodal,
@@ -2866,13 +2728,11 @@ header#hd {
     color: #F5F5F4 !important;
     border-color: #3F3F46 !important;
   }
-
   :root:not([data-theme="light"]) .card p,
   :root:not([data-theme="light"]) .lead,
   :root:not([data-theme="light"]) .sh p {
     color: #D4D4D8 !important;
   }
-
   :root:not([data-theme="light"]) input,
   :root:not([data-theme="light"]) select,
   :root:not([data-theme="light"]) textarea {
@@ -2880,7 +2740,6 @@ header#hd {
     color: #F5F5F4 !important;
     border-color: #52525B !important;
   }
-
   :root:not([data-theme="light"]) .btn.g {
     background: #27272A !important;
     color: #F5F5F4 !important;
@@ -2888,78 +2747,20 @@ header#hd {
   }
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
-
-:root[data-theme="dark"] body {
-  background: #121215 !important;
-  color: #F5F5F4 !important;
-}
-
-:root[data-theme="dark"] header#hd,
-:root[data-theme="dark"] header#hd .nav,
-:root[data-theme="dark"] header#hd .nav ul {
-  background: #18181B !important;
-  color: #F5F5F4 !important;
-  border-color: #3F3F46 !important;
-}
-
-:root[data-theme="dark"] header#hd .logo,
-:root[data-theme="dark"] header#hd .logo span,
-:root[data-theme="dark"] header#hd .nav ul a {
-  color: #F5F5F4 !important;
-  -webkit-text-fill-color: #F5F5F4 !important;
-  opacity: 1 !important;
-}
-
-:root[data-theme="dark"] header#hd .logo em {
-  color: #EF4444 !important;
-  -webkit-text-fill-color: #EF4444 !important;
-}
-
-:root[data-theme="dark"] header#hd .nav ul a:hover,
-:root[data-theme="dark"] header#hd .nav ul a.on {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  background: rgba(255, 255, 255, 0.14) !important;
-}
-
-:root[data-theme="dark"] header#hd .nav-pill {
-  background: rgba(255, 255, 255, 0.14) !important;
-}
-
-:root[data-theme="dark"] header#hd .mob-call,
-:root[data-theme="dark"] header#hd .menu {
-  color: #F5F5F4 !important;
-  background: #27272A !important;
-  border: 1px solid #52525B !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-:root[data-theme="dark"] header#hd .mob-call svg,
-:root[data-theme="dark"] header#hd .menu svg {
-  stroke: #F5F5F4 !important;
-  color: #F5F5F4 !important;
-}
-
 :root[data-theme="dark"] .hero-top-seals {
   background: #27272A !important;
-  border: 1px solid #52525B !important;
+  border-color: #52525B !important;
   backdrop-filter: none !important;
 }
 
 :root[data-theme="dark"] .seal-tag strong {
   color: #F87171 !important;
-  -webkit-text-fill-color: #F87171 !important;
 }
 
 :root[data-theme="dark"] .seal-tag small,
 :root[data-theme="dark"] .iso-mark span,
 :root[data-theme="dark"] .iso-mark small {
   color: #E4E4E7 !important;
-  -webkit-text-fill-color: #E4E4E7 !important;
 }
 
 :root[data-theme="dark"] .card,
@@ -2989,59 +2790,4 @@ header#hd {
   background: #27272A !important;
   color: #F5F5F4 !important;
   border-color: #52525B !important;
-}
-/* ==========================================================================
-   Trademark Brand Text Stack & Square-Free Logo Blend
-   ========================================================================== */
-
-header#hd .logo img,
-footer .ft-brand img {
-  background: transparent !important;
-  border: none !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  mix-blend-mode: normal;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) header#hd .logo img,
-  :root:not([data-theme="light"]) footer .ft-brand img {
-    mix-blend-mode: lighten !important;
-  }
-}
-
-:root[data-theme="dark"] header#hd .logo img,
-:root[data-theme="dark"] footer .ft-brand img {
-  mix-blend-mode: lighten !important;
-}
-
-.brand-stack {
-  display: inline-flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  line-height: 1.02 !important;
-  gap: 2px;
-  white-space: nowrap !important;
-}
-
-.brand-stack b {
-  display: block;
-  font-weight: 800;
-  font-size: 0.72em;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.brand-stack em {
-  display: block;
-  font-style: normal !important;
-  font-weight: 800;
-  font-size: 0.68em;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-footer .brand-stack b {
-  color: #FFFFFF !important;
 }
