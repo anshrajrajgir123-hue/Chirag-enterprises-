@@ -2779,3 +2779,214 @@ header#hd {
   stroke: #111827;
   color: #111827;
 }
+/* ==========================================================================
+   Complete Dark-Mode Contrast & Surface Fix (Header, Seals, Cards, Forms)
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+
+  :root:not([data-theme="light"]) body {
+    background: #121215 !important;
+    color: #F5F5F4 !important;
+  }
+
+  :root:not([data-theme="light"]) header#hd,
+  :root:not([data-theme="light"]) header#hd .nav,
+  :root:not([data-theme="light"]) header#hd .nav ul {
+    background: #18181B !important;
+    color: #F5F5F4 !important;
+    border-color: #3F3F46 !important;
+  }
+
+  :root:not([data-theme="light"]) header#hd .logo,
+  :root:not([data-theme="light"]) header#hd .logo span,
+  :root:not([data-theme="light"]) header#hd .nav ul a {
+    color: #F5F5F4 !important;
+    -webkit-text-fill-color: #F5F5F4 !important;
+    opacity: 1 !important;
+  }
+
+  :root:not([data-theme="light"]) header#hd .logo em {
+    color: #EF4444 !important;
+    -webkit-text-fill-color: #EF4444 !important;
+  }
+
+  :root:not([data-theme="light"]) header#hd .nav ul a:hover,
+  :root:not([data-theme="light"]) header#hd .nav ul a.on {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+  }
+
+  :root:not([data-theme="light"]) header#hd .nav-pill {
+    background: rgba(255, 255, 255, 0.14) !important;
+  }
+
+  :root:not([data-theme="light"]) header#hd .mob-call,
+  :root:not([data-theme="light"]) header#hd .menu {
+    color: #F5F5F4 !important;
+    background: #27272A !important;
+    border: 1px solid #52525B !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  :root:not([data-theme="light"]) header#hd .mob-call svg,
+  :root:not([data-theme="light"]) header#hd .menu svg {
+    stroke: #F5F5F4 !important;
+    color: #F5F5F4 !important;
+  }
+
+  :root:not([data-theme="light"]) .hero-top-seals {
+    background: #27272A !important;
+    border: 1px solid #52525B !important;
+    backdrop-filter: none !important;
+  }
+
+  :root:not([data-theme="light"]) .seal-tag strong {
+    color: #F87171 !important;
+    -webkit-text-fill-color: #F87171 !important;
+  }
+
+  :root:not([data-theme="light"]) .seal-tag small,
+  :root:not([data-theme="light"]) .iso-mark span,
+  :root:not([data-theme="light"]) .iso-mark small {
+    color: #E4E4E7 !important;
+    -webkit-text-fill-color: #E4E4E7 !important;
+  }
+
+  :root:not([data-theme="light"]) .card,
+  :root:not([data-theme="light"]) form,
+  :root:not([data-theme="light"]) .qmodal,
+  :root:not([data-theme="light"]) .tabs {
+    background: #27272A !important;
+    color: #F5F5F4 !important;
+    border-color: #3F3F46 !important;
+  }
+
+  :root:not([data-theme="light"]) .card p,
+  :root:not([data-theme="light"]) .lead,
+  :root:not([data-theme="light"]) .sh p {
+    color: #D4D4D8 !important;
+  }
+
+  :root:not([data-theme="light"]) input,
+  :root:not([data-theme="light"]) select,
+  :root:not([data-theme="light"]) textarea {
+    background: #18181B !important;
+    color: #F5F5F4 !important;
+    border-color: #52525B !important;
+  }
+
+  :root:not([data-theme="light"]) .btn.g {
+    background: #27272A !important;
+    color: #F5F5F4 !important;
+    border-color: #52525B !important;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] body {
+  background: #121215 !important;
+  color: #F5F5F4 !important;
+}
+
+:root[data-theme="dark"] header#hd,
+:root[data-theme="dark"] header#hd .nav,
+:root[data-theme="dark"] header#hd .nav ul {
+  background: #18181B !important;
+  color: #F5F5F4 !important;
+  border-color: #3F3F46 !important;
+}
+
+:root[data-theme="dark"] header#hd .logo,
+:root[data-theme="dark"] header#hd .logo span,
+:root[data-theme="dark"] header#hd .nav ul a {
+  color: #F5F5F4 !important;
+  -webkit-text-fill-color: #F5F5F4 !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme="dark"] header#hd .logo em {
+  color: #EF4444 !important;
+  -webkit-text-fill-color: #EF4444 !important;
+}
+
+:root[data-theme="dark"] header#hd .nav ul a:hover,
+:root[data-theme="dark"] header#hd .nav ul a.on {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+:root[data-theme="dark"] header#hd .nav-pill {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+:root[data-theme="dark"] header#hd .mob-call,
+:root[data-theme="dark"] header#hd .menu {
+  color: #F5F5F4 !important;
+  background: #27272A !important;
+  border: 1px solid #52525B !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+:root[data-theme="dark"] header#hd .mob-call svg,
+:root[data-theme="dark"] header#hd .menu svg {
+  stroke: #F5F5F4 !important;
+  color: #F5F5F4 !important;
+}
+
+:root[data-theme="dark"] .hero-top-seals {
+  background: #27272A !important;
+  border: 1px solid #52525B !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-theme="dark"] .seal-tag strong {
+  color: #F87171 !important;
+  -webkit-text-fill-color: #F87171 !important;
+}
+
+:root[data-theme="dark"] .seal-tag small,
+:root[data-theme="dark"] .iso-mark span,
+:root[data-theme="dark"] .iso-mark small {
+  color: #E4E4E7 !important;
+  -webkit-text-fill-color: #E4E4E7 !important;
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] form,
+:root[data-theme="dark"] .qmodal,
+:root[data-theme="dark"] .tabs {
+  background: #27272A !important;
+  color: #F5F5F4 !important;
+  border-color: #3F3F46 !important;
+}
+
+:root[data-theme="dark"] .card p,
+:root[data-theme="dark"] .lead,
+:root[data-theme="dark"] .sh p {
+  color: #D4D4D8 !important;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: #18181B !important;
+  color: #F5F5F4 !important;
+  border-color: #52525B !important;
+}
+
+:root[data-theme="dark"] .btn.g {
+  background: #27272A !important;
+  color: #F5F5F4 !important;
+  border-color: #52525B !important;
+}
