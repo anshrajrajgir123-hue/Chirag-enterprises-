@@ -14,6 +14,7 @@ const app = express();
 const port = Number(process.env.PORT) || 3000;
 const hostBind = process.env.HOST || '0.0.0.0';
 const publicDir = path.join(__dirname, 'public');
+const startedAt = new Date().toISOString();
 
 app.set('trust proxy', 1);
 
@@ -257,7 +258,7 @@ app.use(
       if (filePath.endsWith('.html')) {
         noStoreHtml(res);
       } else {
-        res.setHeader('Cache-Control', 'public, max-age=120, must-revalidate');
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
       }
     }
   })
@@ -289,12 +290,25 @@ for (const [route, file] of pages) {
   });
 }
 
-// 11. Health & Inquiry APIs
+// 11. Health, Version & Inquiry APIs
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     ok: true,
     status: 'healthy',
     dbConnected: mongoose.connection.readyState === 1
+  });
+});
+
+app.get('/api/version', (req, res) => {
+  const logoPath = path.join(publicDir, 'logo.jpg');
+  const cssPath = path.join(publicDir, 'style.css');
+  res.status(200).json({
+    ok: true,
+    startedAt,
+    publicDir,
+    logoExists: fs.existsSync(logoPath),
+    logoMtime: fs.existsSync(logoPath) ? fs.statSync(logoPath).mtime : null,
+    cssMtime: fs.existsSync(cssPath) ? fs.statSync(cssPath).mtime : null
   });
 });
 
