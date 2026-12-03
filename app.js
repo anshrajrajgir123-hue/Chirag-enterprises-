@@ -27,6 +27,16 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function findLogoFile() {
+  const candidates = [
+    path.join(publicDir, 'logo.jpg'),
+    path.join(__dirname, 'logo.jpg'),
+    path.join(publicDir, 'images', 'logo.jpg'),
+    path.join(__dirname, 'images', 'logo.jpg')
+  ];
+  return candidates.find((p) => fs.existsSync(p) && fs.statSync(p).isFile()) || null;
+}
+
 // 1. Canonical Host & HTTPS Redirect
 app.use((req, res, next) => {
   const host = (req.headers.host || '').split(':')[0];
@@ -244,21 +254,33 @@ async function sendInquiryEmail(payload) {
   });
 }
 
-// 10. Static files & page routes
+// 10. Explicit /logo.jpg handler BEFORE express.static so it is NEVER bypassed or cached
 const noStoreHtml = (res) => {
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
+  res.setHeader('Surrogate-Control', 'no-store');
 };
 
+app.get('/logo.jpg', (req, res) => {
+  const found = findLogoFile();
+  if (!found) {
+    return res.status(404).send('logo.jpg not found');
+  }
+  noStoreHtml(res);
+  res.type('image/jpeg');
+  return res.sendFile(found);
+});
+
+// 11. Static files & page routes
 app.use(
   express.static(publicDir, {
-    etag: true,
+    etag: false,
     setHeaders(res, filePath) {
       if (filePath.endsWith('.html')) {
         noStoreHtml(res);
       } else {
-        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
       }
     }
   })
@@ -290,7 +312,7 @@ for (const [route, file] of pages) {
   });
 }
 
-// 11. Health, Version & Inquiry APIs
+// 12. Health, Version & Inquiry APIs
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     ok: true,
@@ -299,51 +321,15 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Explicit /logo.jpg handler — never cached, always reads fresh from disk
-app.get('/logo.jpg', (req, res) => {
-  const candidates = [
-    path.join(publicDir, 'logo.jpg'),
-    path.join(__dirname, 'logo.jpg'),
-    path.join(publicDir, 'images', 'logo.jpg'),
-    path.join(__dirname, 'images', 'logo.jpg')
-  ];
-
-  const found = candidates.find(
-    (p) => fs.existsSync(p) && fs.statSync(p).isFile()
-  );
-
-  if (!found) {
-    return res.status(404).send('logo.jpg not found');
-  }
-
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
-  res.setHeader('Pragma', 'no-cache');
-  res.setHeader('Expires', '0');
-  res.setHeader('Surrogate-Control', 'no-store');
-  res.type('image/jpeg');
-  return res.sendFile(found);
-});
-
-// Debug route to verify exact logo file & size on live server
 app.get('/api/version', (req, res) => {
-  const candidates = [
-    path.join(publicDir, 'logo.jpg'),
-    path.join(__dirname, 'logo.jpg'),
-    path.join(publicDir, 'images', 'logo.jpg'),
-    path.join(__dirname, 'images', 'logo.jpg')
-  ];
-
-  const found = candidates.find(
-    (p) => fs.existsSync(p) && fs.statSync(p).isFile()
-  );
-
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  const found = findLogoFile();
+  noStoreHtml(res);
   return res.status(200).json({
     ok: true,
     startedAt,
     __dirname,
     publicDir,
-    servedLogoPath: found || null,
+    servedLogoPath: found,
     servedLogoBytes: found ? fs.statSync(found).size : 0,
     servedLogoMtime: found ? fs.statSync(found).mtime : null
   });
@@ -407,7 +393,7 @@ app.post(
   }
 );
 
-// 12. 404 & centralized error handler
+// 13. 404 & centralized error handler
 app.use((req, res) => {
   res.status(404).json({ ok: false, error: 'Page not found' });
 });
