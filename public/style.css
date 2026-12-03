@@ -1683,7 +1683,7 @@ footer.in .fg > div:nth-child(4) {
   align-items: center;
   gap: 28px;
   width: max-content;
-  animation: mqScroll 38s linear infinite;
+  animation: mqScroll 75s linear infinite;
 }
 
 .mq:hover .mq-track {
@@ -2654,4 +2654,128 @@ footer.in .fg > div:nth-child(4) {
   .mq-track {
     animation: none;
   }
+}
+
+/* ==========================================================================
+   Permanent Mobile & Laptop Dark-Mode Header Contrast Fix
+   ========================================================================== */
+
+header#hd {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-bottom: 1px solid #E4E4E7 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) header#hd {
+    background: rgba(18, 18, 21, 0.97) !important;
+    border-bottom: 1px solid #3F3F46 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .logo,
+  :root:not([data-theme="light"]) header#hd .logo span,
+  :root:not([data-theme="light"]) header#hd .nav ul a {
+    color: #F5F5F4 !important;
+    -webkit-text-fill-color: #F5F5F4 !important;
+    opacity: 1 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .logo em {
+    color: #EF4444 !important;
+    -webkit-text-fill-color: #EF4444 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .mob-call,
+  :root:not([data-theme="light"]) header#hd .menu {
+    color: #F5F5F4 !important;
+    background: #27272A !important;
+    border: 1px solid #52525B !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  :root:not([data-theme="light"]) header#hd .mob-call svg,
+  :root:not([data-theme="light"]) header#hd .menu svg {
+    stroke: #F5F5F4 !important;
+    color: #F5F5F4 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .nav.open ul {
+    background: #18181B !important;
+    border-bottom: 1px solid #3F3F46 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .nav.open ul a {
+    color: #F5F5F4 !important;
+  }
+  :root:not([data-theme="light"]) header#hd .nav.open li.has-drop.open > .nav-drop {
+    background: #27272A !important;
+  }
+}
+
+:root[data-theme="dark"] header#hd {
+  background: rgba(18, 18, 21, 0.97) !important;
+  border-bottom: 1px solid #3F3F46 !important;
+}
+
+:root[data-theme="dark"] header#hd .logo,
+:root[data-theme="dark"] header#hd .logo span,
+:root[data-theme="dark"] header#hd .nav ul a {
+  color: #F5F5F4 !important;
+  -webkit-text-fill-color: #F5F5F4 !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme="dark"] header#hd .logo em {
+  color: #EF4444 !important;
+  -webkit-text-fill-color: #EF4444 !important;
+}
+
+:root[data-theme="dark"] header#hd .mob-call,
+:root[data-theme="dark"] header#hd .menu {
+  color: #F5F5F4 !important;
+  background: #27272A !important;
+  border: 1px solid #52525B !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+:root[data-theme="dark"] header#hd .mob-call svg,
+:root[data-theme="dark"] header#hd .menu svg {
+  stroke: #F5F5F4 !important;
+  color: #F5F5F4 !important;
+}
+
+:root[data-theme="dark"] header#hd .nav.open ul {
+  background: #18181B !important;
+  border-bottom: 1px solid #3F3F46 !important;
+}
+
+:root[data-theme="dark"] header#hd .nav.open ul a {
+  color: #F5F5F4 !important;
+}
+
+:root[data-theme="dark"] header#hd .nav.open li.has-drop.open > .nav-drop {
+  background: #27272A !important;
+}
+
+:root:not([data-theme="dark"]) header#hd .logo,
+:root:not([data-theme="dark"]) header#hd .logo span,
+:root:not([data-theme="dark"]) header#hd .nav ul a {
+  color: #111827;
+  -webkit-text-fill-color: #111827;
+  opacity: 1;
+}
+
+:root:not([data-theme="dark"]) header#hd .logo em {
+  color: #B91C1C;
+  -webkit-text-fill-color: #B91C1C;
+}
+
+:root:not([data-theme="dark"]) header#hd .mob-call,
+:root:not([data-theme="dark"]) header#hd .menu {
+  color: #111827;
+  background: #F4F4F5;
+  border: 1px solid rgba(17, 24, 39, 0.25);
+  opacity: 1;
+  visibility: visible;
+}
+
+:root:not([data-theme="dark"]) header#hd .mob-call svg,
+:root:not([data-theme="dark"]) header#hd .menu svg {
+  stroke: #111827;
+  color: #111827;
 }
