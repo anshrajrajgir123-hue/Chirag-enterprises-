@@ -17,6 +17,15 @@ const publicDir = path.join(__dirname, 'public');
 
 app.set('trust proxy', 1);
 
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // 1. Canonical Host & HTTPS Redirect
 app.use((req, res, next) => {
   const host = (req.headers.host || '').split(':')[0];
@@ -63,7 +72,7 @@ app.use(
 );
 app.use(compression());
 
-// 5. CORS configuration (allows chiragent.in, www.chiragent.in, and configured ALLOWED_ORIGINS)
+// 5. CORS configuration
 const envOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((origin) => origin.trim())
@@ -136,7 +145,7 @@ const apiLimiter = rateLimit({
 });
 app.use('/api/', apiLimiter);
 
-// 8. Mongoose schema & MongoDB Atlas connection (with IPv4 force + auto-retry)
+// 8. Mongoose schema & MongoDB Atlas connection
 const inquirySchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   company: { type: String, trim: true, maxlength: 120, default: '' },
@@ -173,7 +182,7 @@ connectMongoWithRetry();
 const smtpHost = process.env.SMTP_HOST || 'smtp.hostinger.com';
 const smtpPort = Number(process.env.SMTP_PORT) || 465;
 const smtpUser = process.env.SMTP_USER || 'info@chiragent.in';
-const smtpPass = process.env.SMTP_PASS || 'Chirag@09876';
+const smtpPass = process.env.SMTP_PASS || '';
 const inquiryTo = process.env.INQUIRY_TO || 'info@chiragent.in';
 
 const mailTransporter = nodemailer.createTransport({
@@ -214,12 +223,12 @@ async function sendInquiryEmail(payload) {
     <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111">
       <h2 style="margin-bottom:12px">New Website Inquiry — Chirag Enterprises</h2>
       <table cellpadding="8" cellspacing="0" border="1" style="border-collapse:collapse;border-color:#ddd;min-width:320px">
-        <tr><td><strong>Name</strong></td><td>${payload.name}</td></tr>
-        <tr><td><strong>Company</strong></td><td>${payload.company || 'Not provided'}</td></tr>
-        <tr><td><strong>Phone</strong></td><td>${payload.phone || 'Not provided'}</td></tr>
-        <tr><td><strong>Email</strong></td><td>${payload.email || 'Not provided'}</td></tr>
-        <tr><td><strong>Product Interest</strong></td><td>${payload.product || 'Not provided'}</td></tr>
-        <tr><td><strong>Message</strong></td><td>${payload.message.replace(/\n/g, '<br>')}</td></tr>
+        <tr><td><strong>Name</strong></td><td>${escapeHtml(payload.name)}</td></tr>
+        <tr><td><strong>Company</strong></td><td>${escapeHtml(payload.company || 'Not provided')}</td></tr>
+        <tr><td><strong>Phone</strong></td><td>${escapeHtml(payload.phone || 'Not provided')}</td></tr>
+        <tr><td><strong>Email</strong></td><td>${escapeHtml(payload.email || 'Not provided')}</td></tr>
+        <tr><td><strong>Product Interest</strong></td><td>${escapeHtml(payload.product || 'Not provided')}</td></tr>
+        <tr><td><strong>Message</strong></td><td>${escapeHtml(safeMessageText).replace(/\n/g, '<br>')}</td></tr>
       </table>
     </div>
   `;
@@ -234,7 +243,7 @@ async function sendInquiryEmail(payload) {
   });
 }
 
-// 10. Static files & page routes (no-store for HTML so updates show immediately)
+// 10. Static files & page routes
 const noStoreHtml = (res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
@@ -248,7 +257,7 @@ app.use(
       if (filePath.endsWith('.html')) {
         noStoreHtml(res);
       } else {
-        res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+        res.setHeader('Cache-Control', 'public, max-age=120, must-revalidate');
       }
     }
   })
@@ -347,10 +356,9 @@ app.post(
   }
 );
 
-// 12. 404 fallback & centralized error handler
+// 12. 404 & centralized error handler
 app.use((req, res) => {
-  noStoreHtml(res);
-  res.status(404).sendFile(path.join(publicDir, 'index.html'));
+  res.status(404).json({ ok: false, error: 'Page not found' });
 });
 
 app.use((err, req, res, next) => {
