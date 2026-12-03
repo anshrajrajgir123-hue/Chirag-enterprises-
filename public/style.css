@@ -2990,3 +2990,58 @@ header#hd {
   color: #F5F5F4 !important;
   border-color: #52525B !important;
 }
+/* ==========================================================================
+   Trademark Brand Text Stack & Square-Free Logo Blend
+   ========================================================================== */
+
+header#hd .logo img,
+footer .ft-brand img {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) header#hd .logo img,
+  :root:not([data-theme="light"]) footer .ft-brand img {
+    mix-blend-mode: lighten !important;
+  }
+}
+
+:root[data-theme="dark"] header#hd .logo img,
+:root[data-theme="dark"] footer .ft-brand img {
+  mix-blend-mode: lighten !important;
+}
+
+.brand-stack {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  line-height: 1.02 !important;
+  gap: 2px;
+  white-space: nowrap !important;
+}
+
+.brand-stack b {
+  display: block;
+  font-weight: 800;
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.brand-stack em {
+  display: block;
+  font-style: normal !important;
+  font-weight: 800;
+  font-size: 0.68em;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+footer .brand-stack b {
+  color: #FFFFFF !important;
+}
