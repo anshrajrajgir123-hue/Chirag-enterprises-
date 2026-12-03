@@ -145,27 +145,30 @@ header.s {
   display: flex;
   align-items: center;
   gap: clamp(12px, 1.8vw, 24px);
-  height: 72px;
+  height: 76px;
 }
 
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.logo,
+.ft-brand-lockup {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
   font-weight: 800;
-  font-size: clamp(16px, 1.6vw, 20px);
   letter-spacing: -0.02em;
   white-space: nowrap;
   color: var(--ink);
+  flex-shrink: 0 !important;
+  text-decoration: none !important;
 }
 
-.logo img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
+.logo img,
+.ft-brand-lockup img {
+  width: auto !important;
+  height: 52px !important;
+  object-fit: contain !important;
   border-radius: 0;
   display: block;
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
   background: transparent;
   padding: 0;
   border: none;
@@ -177,72 +180,75 @@ header.s {
   flex-direction: column !important;
   align-items: flex-start !important;
   justify-content: center !important;
-  line-height: 1.05 !important;
-  gap: 2px !important;
+  line-height: 1.08 !important;
+  letter-spacing: 0.04em !important;
+  gap: 1px !important;
+  text-transform: uppercase !important;
   white-space: nowrap !important;
 }
 
 .ce-wordmark span {
   display: block !important;
+  font-family: "Plus Jakarta Sans", sans-serif !important;
   text-transform: uppercase !important;
-  font-weight: 800 !important;
-  white-space: nowrap !important;
-}
-
-.ce-wordmark span:first-child {
-  font-size: 16px !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
   letter-spacing: 0.04em !important;
   color: var(--ink) !important;
   -webkit-text-fill-color: var(--ink) !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
 }
 
-.ce-wordmark span:last-child {
-  font-size: 11px !important;
-  letter-spacing: 0.1em !important;
-  color: #B91C1C !important;
-  -webkit-text-fill-color: #B91C1C !important;
+.ft-brand-lockup .ce-wordmark span {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .logo img,
-  :root:not([data-theme="light"]) .ft-brand img {
+  :root:not([data-theme="light"]) .ft-brand img,
+  :root:not([data-theme="light"]) .ft-brand-lockup img {
     mix-blend-mode: lighten !important;
   }
-  :root:not([data-theme="light"]) .ce-wordmark span:first-child {
+  :root:not([data-theme="light"]) .ce-wordmark span,
+  :root:not([data-theme="light"]) #hd .logo span,
+  :root:not([data-theme="light"]) #hd .logo span em {
     color: #F5F5F4 !important;
     -webkit-text-fill-color: #F5F5F4 !important;
-  }
-  :root:not([data-theme="light"]) .ce-wordmark span:last-child {
-    color: #EF4444 !important;
-    -webkit-text-fill-color: #EF4444 !important;
   }
 }
 
 :root[data-theme="dark"] .logo img,
-:root[data-theme="dark"] .ft-brand img {
+:root[data-theme="dark"] .ft-brand img,
+:root[data-theme="dark"] .ft-brand-lockup img {
   mix-blend-mode: lighten !important;
 }
 
-:root[data-theme="dark"] .ce-wordmark span:first-child {
+:root[data-theme="dark"] .ce-wordmark span,
+:root[data-theme="dark"] #hd .logo span,
+:root[data-theme="dark"] #hd .logo span em {
   color: #F5F5F4 !important;
   -webkit-text-fill-color: #F5F5F4 !important;
-}
-
-:root[data-theme="dark"] .ce-wordmark span:last-child {
-  color: #EF4444 !important;
-  -webkit-text-fill-color: #EF4444 !important;
 }
 
 .nav ul {
   position: relative;
   display: flex;
-  gap: 4px;
-  list-style: none;
+  align-items: center;
+  gap: 8px;
+  list-style: none !important;
+  list-style-type: none !important;
   margin: 0 0 0 auto;
   padding: 0;
   font-size: 14px;
   font-weight: 500;
   color: var(--ink);
+}
+
+.nav ul li {
+  list-style: none !important;
+  list-style-type: none !important;
 }
 
 .nav ul li::before,
@@ -495,7 +501,7 @@ header.s {
   position: relative;
   top: 0;
   height: auto;
-  min-height: calc(100vh - 72px);
+  min-height: calc(100vh - 76px);
   display: grid;
   align-items: start;
   padding-top: 28px;
@@ -1516,27 +1522,19 @@ footer.in .fg > div:nth-child(4) {
 }
 
 .ft-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
   margin-bottom: 12px;
 }
 
 .ft-brand img {
-  width: 38px;
-  height: 38px;
+  height: 46px;
+  width: auto;
   border-radius: 0;
   object-fit: contain;
   background: transparent;
   padding: 0;
   border: none;
   box-shadow: none;
-}
-
-.ft-brand span {
-  font-weight: 800;
-  font-size: 17px;
-  color: #FFFFFF;
 }
 
 .ft-brand em {
@@ -1996,8 +1994,8 @@ footer.in .fg > div:nth-child(4) {
 
 .asm .pin {
   position: sticky;
-  top: 72px;
-  height: calc(100vh - 72px);
+  top: 76px;
+  height: calc(100vh - 76px);
   min-height: 0;
   overflow: hidden;
   z-index: 3;
@@ -2272,6 +2270,7 @@ footer.in .fg > div:nth-child(4) {
   }
   .nav {
     gap: 8px;
+    height: 72px;
   }
   .logo {
     font-size: clamp(15.5px, 4.4vw, 20px);
@@ -2283,8 +2282,11 @@ footer.in .fg > div:nth-child(4) {
     color: var(--ink);
   }
   .logo img {
-    width: 38px;
-    height: 38px;
+    width: auto !important;
+    height: 44px !important;
+  }
+  .ce-wordmark span {
+    font-size: 15.5px !important;
   }
   .nav ul,
   .nav > .btn {
@@ -2790,4 +2792,19 @@ footer.in .fg > div:nth-child(4) {
   background: #27272A !important;
   color: #F5F5F4 !important;
   border-color: #52525B !important;
+}
+
+/* Remove dots between header navigation links across desktop & mobile dark/light modes */
+header#hd .nav ul,
+header#hd .nav ul li {
+  list-style: none !important;
+  list-style-type: none !important;
+}
+
+header#hd .nav ul li::before,
+header#hd .nav ul li::after,
+header#hd .nav ul a::before,
+header#hd .nav ul a::after {
+  content: none !important;
+  display: none !important;
 }
