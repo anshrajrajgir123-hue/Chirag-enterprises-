@@ -283,17 +283,15 @@ function init3D(){
   return{x:(px/innerWidth-0.5)*w,y:-(py/innerHeight-0.5)*h};
  }
 
- var mx=0,my=0,tmx=0,tmy=0,sy=scrollY,dirty=true;
+ var mx=0,my=0,tmx=0,tmy=0,sy=scrollY;
  if(!rm&&matchMedia("(hover:hover)").matches&&art){
   art.addEventListener("mousemove",function(e){
    var r=art.getBoundingClientRect();
    tmx=((e.clientX-r.left)/r.width-.5)*2;
    tmy=((e.clientY-r.top)/r.height-.5)*2;
-   dirty=true;
   },{passive:true});
-  art.addEventListener("mouseleave",function(){tmx=0;tmy=0;dirty=true;});
+  art.addEventListener("mouseleave",function(){tmx=0;tmy=0;});
  }
- addEventListener("scroll",function(){dirty=true},{passive:true});
 
  return{
   resize:function(){
@@ -301,15 +299,14 @@ function init3D(){
    camera.fov=portraitDesk?44:32;
    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
    renderer.setSize(innerWidth,innerHeight);
-   dirty=true;
   },
   render:function(){
-   if(sceneHidden)return;
+   if(sceneHidden||document.hidden)return;
    var ds=scrollY-sy,dx=tmx-mx,dy=tmy-my;
    sy+=ds*(rm?1:0.14);
    mx+=dx*0.09;my+=dy*0.09;
    if(Math.abs(ds)<0.2&&Math.abs(dx)<0.002&&Math.abs(dy)<0.002){
-    sy=scrollY;mx=tmx;my=tmy;dirty=false;
+    sy=scrollY;mx=tmx;my=tmy;
    }
 
    var y=sy,H=innerHeight,W=innerWidth,m=W<940,xs=W<560;
@@ -537,7 +534,7 @@ $$("#nav li.has-drop").forEach(function(li){
  var trigger=li.querySelector(":scope > a");
  if(!trigger)return;
  trigger.addEventListener("click",function(e){
-  if(innerWidth<=940){
+  if(innerWidth<940){
    var href=trigger.getAttribute("href");
    var isOpen=li.classList.contains("open");
    $$("#nav li.has-drop").forEach(function(other){if(other!==li)other.classList.remove("open")});
@@ -740,7 +737,7 @@ if(form){
 
  bg.querySelector(".docv-back").addEventListener("click",closeDoc);
  bg.querySelector(".docv-x").addEventListener("click",closeDoc);
- body.addEventListener("click",function(e){if(e.target===body)closeDoc();});
- addEventListener("keydown",function(e){if(e.key==="Escape"&&bg.classList.contains("open"))closeDoc();});
+ body.addEventListener("click",function(e){if(e.target===body)closeDoc()});
+ addEventListener("keydown",function(e){if(e.key==="Escape"&&bg.classList.contains("open"))closeDoc()});
 })();
 })();
