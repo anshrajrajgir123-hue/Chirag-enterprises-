@@ -17,13 +17,14 @@ var ALL_PRODUCT_OPTIONS=[
  "Weld Coupler \u2014 Weldable Sleeve (16-40 mm)",
  "HD Anchor \u2014 Headed End Anchor (16-40 mm)",
  "SnapFit Coupler \u2014 One-Touch Lock (16-40 mm)",
- "Landis Rebar Threading Machine (16-40 mm)"
+ "Landis Rebar Threading Machine (16-40 mm)",
+ "Torque Wrench (16-40 mm)"
 ];
 
 function populateProductSelects(){
  $$("select").forEach(function(sel){
   var lbl=sel.closest("label");
-  var match=(lbl&&/product interest/i.test(lbl.textContent))||[].some.call(sel.options,function(o){return /p-bar coupler/i.test(o.textContent)});
+  var match=sel.name==="t"||(lbl&&/product|coupler|interest/i.test(lbl.textContent))||[].some.call(sel.options,function(o){return /p-bar|t-bar|r-b|coupler/i.test(o.textContent)});
   if(!match)return;
   var existingTexts=[].map.call(sel.options,function(o){return (o.textContent||"").trim()});
   ALL_PRODUCT_OPTIONS.forEach(function(item){
