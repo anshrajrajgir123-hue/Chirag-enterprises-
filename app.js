@@ -84,7 +84,10 @@ app.use((req, res, next) => {
   }
 
   // 4. Block exploit probes, path traversal, SQLi, XSS in URL
-  const fullUrl = decodeURIComponent(req.originalUrl || '');
+  let fullUrl = req.originalUrl || '';
+  try {
+    fullUrl = decodeURIComponent(fullUrl);
+  } catch (_) {}
   const attackSignatures = /(\.\.|%2e%2e|\.env|\.git|wp-admin|wp-login|phpmyadmin|\.php|\.asp|\.jsp|\.exe|\.sh|\.bak|\.sql|<script|union\s+select|eval\(|base64_decode|etc\/passwd|cmd\.exe)/i;
   if (attackSignatures.test(fullUrl)) {
     banIp(ip, `Malicious URL probe: ${req.originalUrl}`);
@@ -157,18 +160,32 @@ app.get('/robots.txt', (req, res) => {
 });
 
 // =========================================================================
-// SECURITY LAYER 3: STRICT HELMET & BROWSER LOCKDOWN HEADERS
+// SECURITY LAYER 3: STRICT HELMET & BROWSER LOCKDOWN (3D THREE.JS ENABLED)
 // =========================================================================
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://unpkg.com'],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
+        scriptSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          "'unsafe-eval'",
+          'https://cdnjs.cloudflare.com',
+          'https://cdn.jsdelivr.net',
+          'https://unpkg.com'
+        ],
+        styleSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          'https://fonts.googleapis.com',
+          'https://cdnjs.cloudflare.com',
+          'https://cdn.jsdelivr.net'
+        ],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com', 'data:'],
-        imgSrc: ["'self'", 'data:', 'https:'],
-        connectSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        connectSrc: ["'self'", 'https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net', 'https://unpkg.com'],
+        workerSrc: ["'self'", 'blob:'],
         frameAncestors: ["'none'"], // Anti-Clickjacking (blocks iframe embedding)
         objectSrc: ["'none'"], // Blocks Flash/PDF malware embeds
         baseUri: ["'self'"],
