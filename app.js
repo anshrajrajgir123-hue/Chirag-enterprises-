@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 const compression = require('compression');
 const nodemailer = require('nodemailer');
 const { body, validationResult } = require('express-validator');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -17,7 +18,85 @@ const publicDir = path.join(__dirname, 'public');
 const startedAt = new Date().toISOString();
 
 app.set('trust proxy', 1);
+app.disable('x-powered-by'); // Completely hide Express signature
 
+// =========================================================================
+// SECURITY LAYER 1: ACTIVE INTRUSION PREVENTION & AUTO-IP BANNING (WAF)
+// =========================================================================
+const bannedIPs = new Map(); // IP -> banExpiryTimestamp
+const strikeTracker = new Map(); // IP -> strikeCount
+const BAN_DURATION_MS = 24 * 60 * 60 * 1000; // 24 Hours Auto-Ban
+
+function getClientIp(req) {
+  return (req.ip || req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
+}
+
+function banIp(ip, reason) {
+  if (!ip || ip === '127.0.0.1' || ip === '::1') return;
+  bannedIPs.set(ip, Date.now() + BAN_DURATION_MS);
+  console.warn(`[SECURITY BAN] IP ${ip} banned for 24h. Reason: ${reason}`);
+}
+
+function recordStrike(ip, reason) {
+  if (!ip || ip === '127.0.0.1' || ip === '::1') return;
+  const strikes = (strikeTracker.get(ip) || 0) + 1;
+  strikeTracker.set(ip, strikes);
+  if (strikes >= 3) {
+    banIp(ip, `3 security strikes (${reason})`);
+    strikeTracker.delete(ip);
+  }
+}
+
+// Cleanup expired bans every hour to prevent memory leak
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, expiry] of bannedIPs.entries()) {
+    if (now > expiry) bannedIPs.delete(ip);
+  }
+  strikeTracker.clear();
+}, 60 * 60 * 1000).unref();
+
+// Immediate Firewall Check
+app.use((req, res, next) => {
+  const ip = getClientIp(req);
+
+  // 1. Drop banned IPs immediately
+  const banExpiry = bannedIPs.get(ip);
+  if (banExpiry) {
+    if (Date.now() < banExpiry) {
+      return res.status(403).end();
+    }
+    bannedIPs.delete(ip);
+  }
+
+  // 2. Block dangerous HTTP methods (TRACE, TRACK, CONNECT, PUT, DELETE, PATCH)
+  if (!['GET', 'POST', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    banIp(ip, `Illegal HTTP method: ${req.method}`);
+    return res.status(405).end();
+  }
+
+  // 3. Block known hacking/scanner tools via User-Agent
+  const ua = req.headers['user-agent'] || '';
+  const maliciousAgents = /(sqlmap|nikto|nmap|masscan|acunetix|nessus|openvas|dirbuster|gobuster|wfuzz|hydra|zgrab|python-requests|curl\/|wget\/)/i;
+  if (maliciousAgents.test(ua)) {
+    banIp(ip, `Scanner User-Agent: ${ua}`);
+    return res.status(403).end();
+  }
+
+  // 4. Block exploit probes, path traversal, SQLi, XSS in URL
+  const fullUrl = decodeURIComponent(req.originalUrl || '');
+  const attackSignatures = /(\.\.|%2e%2e|\.env|\.git|wp-admin|wp-login|phpmyadmin|\.php|\.asp|\.jsp|\.exe|\.sh|\.bak|\.sql|<script|union\s+select|eval\(|base64_decode|etc\/passwd|cmd\.exe)/i;
+  if (attackSignatures.test(fullUrl)) {
+    banIp(ip, `Malicious URL probe: ${req.originalUrl}`);
+    return res.status(403).end();
+  }
+
+  next();
+});
+
+// =========================================================================
+// HELPERS
+// =========================================================================
 function escapeHtml(value) {
   return String(value || '')
     .replace(/&/g, '&amp;')
@@ -37,7 +116,9 @@ function findLogoFile() {
   return candidates.find((p) => fs.existsSync(p) && fs.statSync(p).isFile()) || null;
 }
 
-// 1. Canonical Host & HTTPS Redirect
+// =========================================================================
+// SECURITY LAYER 2: CANONICAL HOST & HTTPS ENFORCEMENT
+// =========================================================================
 app.use((req, res, next) => {
   const host = (req.headers.host || '').split(':')[0];
   const isLocal = host === 'localhost' || host === '127.0.0.1';
@@ -54,7 +135,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// 2. Serve sitemap.xml directly with proper XML headers
+// =========================================================================
+// SEO ROUTES
+// =========================================================================
 app.get('/sitemap.xml', (req, res) => {
   const rootSitemap = path.join(__dirname, 'sitemap.xml');
   const publicSitemap = path.join(publicDir, 'sitemap.xml');
@@ -68,22 +151,49 @@ app.get('/sitemap.xml', (req, res) => {
   return res.status(404).send('Sitemap not found');
 });
 
-// 3. Serve robots.txt cleanly
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain');
-  res.send('User-agent: *\nAllow: /\nSitemap: https://chiragent.in/sitemap.xml');
+  res.send('User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://chiragent.in/sitemap.xml');
 });
 
-// 4. Security headers & compression
+// =========================================================================
+// SECURITY LAYER 3: STRICT HELMET & BROWSER LOCKDOWN HEADERS
+// =========================================================================
 app.use(
   helmet({
-    contentSecurityPolicy: false,
-    crossOriginEmbedderPolicy: false
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://unpkg.com'],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com', 'data:'],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        connectSrc: ["'self'"],
+        frameAncestors: ["'none'"], // Anti-Clickjacking (blocks iframe embedding)
+        objectSrc: ["'none'"], // Blocks Flash/PDF malware embeds
+        baseUri: ["'self'"],
+        formAction: ["'self'"]
+      }
+    },
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: 'same-origin' },
+    crossOriginResourcePolicy: { policy: 'same-origin' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    hsts: { maxAge: 63072000, includeSubDomains: true, preload: true } // 2-Year HSTS
   })
 );
+
+// Extra Permissions-Policy (blocks camera, mic, geolocation, payment hijacking)
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  next();
+});
+
 app.use(compression());
 
-// 5. CORS configuration
+// =========================================================================
+// SECURITY LAYER 4: STRICT CORS & ANTI-CSRF ORIGIN GUARD
+// =========================================================================
 const envOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((origin) => origin.trim())
@@ -106,23 +216,50 @@ app.use(
       console.warn('Blocked CORS origin:', origin);
       return callback(new Error('Not allowed by CORS'));
     },
-    methods: ['GET', 'POST', 'OPTIONS']
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type'],
+    maxAge: 86400
   })
 );
 
-// 6. Body parsers & Express v5-safe NoSQL injection sanitizer
-function sanitizePayloadInPlace(value) {
+// Block any POST request that does NOT originate from chiragent.in (Anti-CSRF)
+app.use('/api/', (req, res, next) => {
+  if (req.method === 'POST') {
+    const origin = req.headers.origin || '';
+    const referer = req.headers.referer || '';
+    const validOrigin = allowedOrigins.has(origin);
+    const validReferer = [...allowedOrigins].some((allowed) => referer.startsWith(allowed));
+
+    if (!validOrigin && !validReferer) {
+      recordStrike(getClientIp(req), 'CSRF / Unauthorized API POST');
+      return res.status(403).json({ ok: false, error: 'Unauthorized request source.' });
+    }
+  }
+  next();
+});
+
+// =========================================================================
+// SECURITY LAYER 5: PAYLOAD LIMITS, NoSQL, PROTOTYPE & HPP SANITIZER
+// =========================================================================
+function sanitizePayloadInPlace(value, depth = 0) {
+  if (depth > 5) return null; // Prevent deeply nested JSON DoS crash
   if (Array.isArray(value)) {
-    value.forEach(sanitizePayloadInPlace);
+    value.forEach((item) => sanitizePayloadInPlace(item, depth + 1));
     return value;
   }
 
   if (value && typeof value === 'object') {
     for (const key of Object.keys(value)) {
-      if (key.startsWith('$') || key.includes('.')) {
+      if (
+        key.startsWith('$') ||
+        key.includes('.') ||
+        key === '__proto__' ||
+        key === 'constructor' ||
+        key === 'prototype'
+      ) {
         delete value[key];
       } else {
-        sanitizePayloadInPlace(value[key]);
+        sanitizePayloadInPlace(value[key], depth + 1);
       }
     }
   }
@@ -130,33 +267,61 @@ function sanitizePayloadInPlace(value) {
   return value;
 }
 
-app.use(express.json({ limit: '20kb' }));
-app.use(express.urlencoded({ extended: true, limit: '20kb' }));
+app.use(express.json({ limit: '10kb', strict: true }));
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 
 app.use((req, res, next) => {
-  if (req.body && typeof req.body === 'object') {
-    sanitizePayloadInPlace(req.body);
-  }
-  if (req.params && typeof req.params === 'object') {
-    sanitizePayloadInPlace(req.params);
-  }
+  if (req.body && typeof req.body === 'object') sanitizePayloadInPlace(req.body);
+  if (req.params && typeof req.params === 'object') sanitizePayloadInPlace(req.params);
   if (req.query && typeof req.query === 'object') {
     sanitizePayloadInPlace(req.query);
+    for (const key of Object.keys(req.query)) {
+      if (Array.isArray(req.query[key])) {
+        req.query[key] = req.query[key][req.query[key].length - 1];
+      }
+    }
   }
   next();
 });
 
-// 7. Rate limiter for /api routes
-const apiLimiter = rateLimit({
+// =========================================================================
+// SECURITY LAYER 6: 3-TIER RATE LIMITING (DDoS & SPAM SHIELD)
+// =========================================================================
+const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 200,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { ok: false, error: 'Too many requests. Please try again after 15 minutes.' }
+  handler: (req, res) => {
+    recordStrike(getClientIp(req), 'Global Rate Limit Exceeded');
+    res.status(429).json({ ok: false, error: 'Too many requests. Please try again later.' });
+  }
+});
+app.use(globalLimiter);
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, error: 'Too many API requests. Please wait 15 minutes.' }
 });
 app.use('/api/', apiLimiter);
 
-// 8. Mongoose schema & MongoDB Atlas connection
+const inquiryLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 4, // Max 4 inquiries per hour per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    recordStrike(getClientIp(req), 'Inquiry Flood Attempt');
+    res.status(429).json({ ok: false, error: 'Hourly inquiry limit reached. Please call us directly.' });
+  }
+});
+
+// =========================================================================
+// DATABASE CONNECTION (MONGODB ATLAS)
+// =========================================================================
 const inquirySchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   company: { type: String, trim: true, maxlength: 120, default: '' },
@@ -164,6 +329,7 @@ const inquirySchema = new mongoose.Schema({
   email: { type: String, trim: true, lowercase: true, index: true, default: '' },
   product: { type: String, trim: true, maxlength: 160, default: '' },
   message: { type: String, required: true, trim: true, maxlength: 1500 },
+  ipHash: { type: String, trim: true, maxlength: 64, default: '' },
   createdAt: { type: Date, default: Date.now, index: true }
 });
 
@@ -189,7 +355,9 @@ async function connectMongoWithRetry() {
 
 connectMongoWithRetry();
 
-// 9. Nodemailer Hostinger SMTP transporter
+// =========================================================================
+// EMAIL TRANSPORTER (HOSTINGER SMTP)
+// =========================================================================
 const smtpHost = process.env.SMTP_HOST || 'smtp.hostinger.com';
 const smtpPort = Number(process.env.SMTP_PORT) || 465;
 const smtpUser = process.env.SMTP_USER || 'info@chiragent.in';
@@ -205,7 +373,8 @@ const mailTransporter = nodemailer.createTransport({
     pass: smtpPass
   },
   tls: {
-    rejectUnauthorized: false
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: process.env.NODE_ENV === 'production'
   }
 });
 
@@ -216,6 +385,9 @@ async function sendInquiryEmail(payload) {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'");
+
+  const cleanSubjectName = String(payload.name).replace(/[\r\n]/g, ' ').trim();
+  const cleanSubjectCompany = String(payload.company || '').replace(/[\r\n]/g, ' ').trim();
 
   const textBody = [
     'New Website Inquiry — Chirag Enterprises',
@@ -248,13 +420,15 @@ async function sendInquiryEmail(payload) {
     from: `"Chirag Enterprises Website" <${smtpUser}>`,
     to: inquiryTo,
     replyTo: payload.email || smtpUser,
-    subject: `New Inquiry from ${payload.name}${payload.company ? ` (${payload.company})` : ''}`,
+    subject: `New Inquiry from ${cleanSubjectName}${cleanSubjectCompany ? ` (${cleanSubjectCompany})` : ''}`,
     text: textBody,
     html: htmlBody
   });
 }
 
-// 10. Explicit /logo.jpg handler BEFORE express.static so it is NEVER bypassed or cached
+// =========================================================================
+// STATIC ROUTES & LOGO
+// =========================================================================
 const noStoreHtml = (res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
   res.setHeader('Pragma', 'no-cache');
@@ -264,17 +438,15 @@ const noStoreHtml = (res) => {
 
 app.get('/logo.jpg', (req, res) => {
   const found = findLogoFile();
-  if (!found) {
-    return res.status(404).send('logo.jpg not found');
-  }
+  if (!found) return res.status(404).send('logo.jpg not found');
   noStoreHtml(res);
   res.type('image/jpeg');
   return res.sendFile(found);
 });
 
-// 11. Static files & page routes
 app.use(
   express.static(publicDir, {
+    dotfiles: 'deny',
     etag: false,
     setHeaders(res, filePath) {
       if (filePath.endsWith('.html')) {
@@ -312,7 +484,11 @@ for (const [route, file] of pages) {
   });
 }
 
-// 12. Health, Version & Inquiry APIs
+// =========================================================================
+// API ENDPOINTS (WITH DUPLICATE SPAM HASH & HONEYPOT)
+// =========================================================================
+const recentSubmissionHashes = new Map(); // hash -> timestamp
+
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     ok: true,
@@ -324,6 +500,9 @@ app.get('/api/health', (req, res) => {
 app.get('/api/version', (req, res) => {
   const found = findLogoFile();
   noStoreHtml(res);
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(200).json({ ok: true, startedAt, logoAvailable: Boolean(found) });
+  }
   return res.status(200).json({
     ok: true,
     startedAt,
@@ -337,7 +516,18 @@ app.get('/api/version', (req, res) => {
 
 app.post(
   '/api/inquiry',
+  inquiryLimiter,
   [
+    // Honeypot trap: if bot fills hidden 'website' field, ban IP immediately
+    body('website')
+      .optional({ checkFalsy: true })
+      .custom((val, { req }) => {
+        if (val) {
+          banIp(getClientIp(req), 'Honeypot Bot Triggered');
+          throw new Error('Spam blocked');
+        }
+        return true;
+      }),
     body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 100 }).escape(),
     body('company').optional({ checkFalsy: true }).trim().isLength({ max: 120 }).escape(),
     body('phone')
@@ -347,7 +537,18 @@ app.post(
       .withMessage('Valid phone number is required'),
     body('email').optional({ checkFalsy: true }).trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
     body('product').optional({ checkFalsy: true }).trim().isLength({ max: 160 }).escape(),
-    body('message').trim().notEmpty().withMessage('Message is required').isLength({ max: 1500 }).escape()
+    body('message')
+      .trim()
+      .notEmpty()
+      .withMessage('Message is required')
+      .isLength({ max: 1500 })
+      .custom((val) => {
+        if (/(https?:\/\/|www\.|<script|javascript:|data:text\/html|onerror=|onload=)/i.test(val)) {
+          throw new Error('Links or scripts are not allowed in the message.');
+        }
+        return true;
+      })
+      .escape()
   ],
   async (req, res, next) => {
     try {
@@ -356,13 +557,28 @@ app.post(
         return res.status(400).json({ ok: false, error: errors.array()[0].msg, errors: errors.array() });
       }
 
+      // Duplicate Replay Attack / Spam Protection (blocks identical message within 1 hour)
+      const submissionFingerprint = crypto
+        .createHash('sha256')
+        .update(`${req.body.name}|${req.body.phone}|${req.body.email}|${req.body.message}`)
+        .digest('hex');
+
+      const lastSubmitted = recentSubmissionHashes.get(submissionFingerprint);
+      if (lastSubmitted && Date.now() - lastSubmitted < 60 * 60 * 1000) {
+        return res.status(429).json({ ok: false, error: 'Duplicate inquiry already received.' });
+      }
+      recentSubmissionHashes.set(submissionFingerprint, Date.now());
+
+      const ipHash = crypto.createHash('sha256').update(getClientIp(req)).digest('hex').slice(0, 16);
+
       const payload = {
         name: req.body.name,
         company: req.body.company || '',
         phone: req.body.phone || '',
         email: req.body.email || '',
         product: req.body.product || '',
-        message: req.body.message
+        message: req.body.message,
+        ipHash
       };
 
       let savedId = null;
@@ -377,7 +593,9 @@ app.post(
         console.error('Inquiry email send failed:', mailErr);
         return res.status(502).json({
           ok: false,
-          error: `Email error: ${mailErr.message}`
+          error: process.env.NODE_ENV === 'production'
+            ? 'Unable to send email right now. Please try again later.'
+            : `Email error: ${mailErr.message}`
         });
       }
 
@@ -393,7 +611,9 @@ app.post(
   }
 );
 
-// 13. 404 & centralized error handler
+// =========================================================================
+// 404 & CENTRALIZED ERROR HANDLER
+// =========================================================================
 app.use((req, res) => {
   res.status(404).json({ ok: false, error: 'Page not found' });
 });
