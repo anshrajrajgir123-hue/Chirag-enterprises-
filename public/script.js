@@ -709,10 +709,10 @@ if(form){
  });
 })();
 
-/* Lightbox / Document Viewer Modal with Back button */
+/* Lightbox / Document Viewer Modal with Back button (Images in modal, PDFs open directly in browser tab) */
 (function(){
  var links=$$('a[href*="files/"]').filter(function(a){
-  return !a.hasAttribute("download")&&/\.(jpg|jpeg|png|webp|pdf)(\?.*)?$/i.test(a.getAttribute("href")||"");
+  return !a.hasAttribute("download")&&/\.(jpg|jpeg|png|webp)(\?.*)?$/i.test(a.getAttribute("href")||"");
  });
  if(!links.length)return;
 
@@ -726,12 +726,12 @@ if(form){
  links.forEach(function(a){
   a.addEventListener("click",function(e){
    e.preventDefault();
-   var href=a.href,isPdf=/\.pdf(\?.*)?$/i.test(href);
+   var href=a.href;
    var card=a.closest(".card"),h=card&&card.querySelector("h3"),img=a.querySelector("img");
    var title=(h&&h.textContent.trim())||(img&&img.alt)||a.textContent.replace(/[\u2192\u2190]/g,"").trim()||"Document Preview";
    titleEl.textContent=title;
    dlEl.href=href;
-   body.innerHTML=isPdf?'<iframe src="'+href+'" title="'+title+'"></iframe>':'<img src="'+href+'" alt="'+title+'">';
+   body.innerHTML='<img src="'+href+'" alt="'+title+'">';
    bg.classList.add("open");
   });
  });
